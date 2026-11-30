@@ -1,0 +1,1962 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- theme-boot v2 -->
+<script id="tt-boot">(function(){
+  var t;
+  try{t=localStorage.getItem('siteTheme')}catch(e){t=null}
+  if(t!=='light'&&t!=='dark'){
+    t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  var h=document.documentElement;
+  h.setAttribute('data-theme',t);
+  h.style.colorScheme=t;
+})();</script>
+<style id="tt-theme">
+/* Site-wide light/dark theme. Driven by html[data-theme], set early in <head>. */
+:root,
+html[data-theme="light"]{
+  color-scheme:light;
+  --site-content-max:1200px;
+  --site-content-pad:20px;
+  --ink:#0f172a;
+  --muted:#475569;
+  --line:#e2e8f0;
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --code:#0b1220;
+  --code-fg:#e2e8f0;
+  --link:#1d4ed8;
+  --menu-bg:#f1f5f9;
+  --menu-fg:#0f172a;
+  --menu-pill:#ffffff;
+  --menu-pill-bd:#cbd5e1;
+  --menu-pill-fg:#0f172a;
+  --menu-hover:#e2e8f0;
+  --menu-on:#2563eb;
+  --menu-on-fg:#ffffff;
+  --menu-sub:#e8eef7;
+  --btn-bg:#ffffff;
+  --btn-fg:#0f172a;
+  --btn-bd:#94a3b8;
+  --th-bg:#f1f5f9;
+  --chip:#e2e8f0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ink:#e2e8f0;
+    --muted:#94a3b8;
+    --line:#334155;
+    --bg:#0f172a;
+    --card:#1e293b;
+    --code:#020617;
+    --code-fg:#e2e8f0;
+    --link:#93c5fd;
+    --menu-bg:#020617;
+    --menu-fg:#cbd5e1;
+    --menu-pill:#1e293b;
+    --menu-pill-bd:#334155;
+    --menu-pill-fg:#e2e8f0;
+    --menu-hover:#334155;
+    --menu-on:#2563eb;
+    --menu-on-fg:#ffffff;
+    --menu-sub:#0b1a33;
+    --btn-bg:#1e293b;
+    --btn-fg:#e2e8f0;
+    --btn-bd:#475569;
+    --th-bg:#163056;
+    --chip:#334155;
+  }
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e2e8f0;
+  --muted:#94a3b8;
+  --line:#334155;
+  --bg:#0f172a;
+  --card:#1e293b;
+  --code:#020617;
+  --code-fg:#e2e8f0;
+  --link:#93c5fd;
+  --menu-bg:#020617;
+  --menu-fg:#cbd5e1;
+  --menu-pill:#1e293b;
+  --menu-pill-bd:#334155;
+  --menu-pill-fg:#e2e8f0;
+  --menu-hover:#334155;
+  --menu-on:#2563eb;
+  --menu-on-fg:#ffffff;
+  --menu-sub:#0b1a33;
+  --btn-bg:#1e293b;
+  --btn-fg:#e2e8f0;
+  --btn-bd:#475569;
+  --th-bg:#163056;
+  --chip:#334155;
+}
+
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+}
+
+
+/* Shared content column. Every public page uses one centred max width.
+   Per-generator max-widths are overridden here so a missed rebuild cannot
+   reopen the narrow/wide mismatch. Wide tables and diagrams scroll inside
+   their card (overflow-x:auto) instead of stretching the page.
+   A documented wider variant is not used: diagrams already sit in .diag /
+   .treewrap / .scroll cards. */
+html{
+  overflow-x:hidden;
+}
+body{
+  max-width:var(--site-content-max) !important;
+  width:100% !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  padding-left:var(--site-content-pad) !important;
+  padding-right:var(--site-content-pad) !important;
+  box-sizing:border-box;
+  overflow-x:hidden;
+  min-width:0;
+}
+main,
+main.wide,
+main.art{
+  max-width:none !important;
+  width:100%;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-x:auto;
+}
+.wrapx{
+  max-width:none !important;
+  width:100%;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-x:auto;
+}
+nav.site.im{
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+.treewrap,
+.diag,
+.tblwrap,
+.scroll,
+.wrapt,
+#pagehist .wrapt,
+.codebox,
+pre,
+.shot-wide{
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  overflow-x:auto;
+}
+img{
+  max-width:100%;
+  height:auto;
+}
+figure{
+  max-width:100%;
+  box-sizing:border-box;
+}
+#mrtg,
+#mrtg .g,
+#pagehist{
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+#mrtg .g{overflow-x:auto}
+#mrtg svg{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  overflow:hidden;
+}
+
+
+/* Force the chosen theme over pages that hard-code #111 / #eee or #fff. */
+html[data-theme="light"],
+html[data-theme="light"] body{
+  background:var(--bg)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="dark"],
+html[data-theme="dark"] body{
+  background:var(--bg)!important;
+  color:var(--ink)!important;
+}
+
+html[data-theme="light"] main,
+html[data-theme="dark"] main,
+html[data-theme="light"] header,
+html[data-theme="dark"] header,
+html[data-theme="light"] footer,
+html[data-theme="dark"] footer{
+  background-color:transparent;
+  color:var(--ink);
+}
+
+html[data-theme="light"] a:not(.mi):not(.sl):not(.sg-link):not(#sg-link):not(#mm-link):not(.kicker),
+html[data-theme="dark"] a:not(.mi):not(.sl):not(.sg-link):not(#sg-link):not(#mm-link):not(.kicker){
+  color:var(--link);
+}
+
+/* Cards, tables, code, notes — follow the theme */
+html[data-theme="light"] table,
+html[data-theme="dark"] table,
+html[data-theme="light"] .card,
+html[data-theme="dark"] .card,
+html[data-theme="light"] .pbox,
+html[data-theme="dark"] .pbox,
+html[data-theme="light"] .group,
+html[data-theme="dark"] .group,
+html[data-theme="light"] .kpi,
+html[data-theme="dark"] .kpi,
+html[data-theme="light"] .wrap,
+html[data-theme="dark"] .wrap,
+html[data-theme="light"] .treewrap,
+html[data-theme="dark"] .treewrap,
+html[data-theme="light"] .lab-sec,
+html[data-theme="dark"] .lab-sec,
+html[data-theme="light"] .lab-break,
+html[data-theme="dark"] .lab-break,
+html[data-theme="light"] .related a,
+html[data-theme="dark"] .related a,
+html[data-theme="light"] .pn a,
+html[data-theme="dark"] .pn a,
+html[data-theme="light"] input,
+html[data-theme="dark"] input,
+html[data-theme="light"] select,
+html[data-theme="dark"] select,
+html[data-theme="light"] textarea,
+html[data-theme="dark"] textarea{
+  background-color:var(--card)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] th,
+html[data-theme="dark"] th{
+  background:var(--th-bg)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] td,
+html[data-theme="dark"] td{
+  border-color:var(--line)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="light"] pre,
+html[data-theme="dark"] pre,
+html[data-theme="light"] .codebox,
+html[data-theme="dark"] .codebox,
+html[data-theme="light"] .codebox pre,
+html[data-theme="dark"] .codebox pre{
+  background:var(--code)!important;
+  color:var(--code-fg)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] .dn,
+html[data-theme="dark"] .dn,
+html[data-theme="light"] .dn-chip,
+html[data-theme="dark"] .dn-chip,
+html[data-theme="light"] code,
+html[data-theme="dark"] code{
+  background:var(--chip)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="light"] pre code,
+html[data-theme="dark"] pre code,
+html[data-theme="light"] .codebox code,
+html[data-theme="dark"] .codebox code{
+  background:transparent!important;
+  color:inherit!important;
+}
+html[data-theme="light"] h1,
+html[data-theme="dark"] h1,
+html[data-theme="light"] h2,
+html[data-theme="dark"] h2,
+html[data-theme="light"] h3,
+html[data-theme="dark"] h3,
+html[data-theme="light"] h4,
+html[data-theme="dark"] h4,
+html[data-theme="light"] p,
+html[data-theme="dark"] p,
+html[data-theme="light"] li,
+html[data-theme="dark"] li,
+html[data-theme="light"] dt,
+html[data-theme="dark"] dt,
+html[data-theme="light"] dd,
+html[data-theme="dark"] dd,
+html[data-theme="light"] label,
+html[data-theme="dark"] label,
+html[data-theme="light"] figcaption,
+html[data-theme="dark"] figcaption{
+  color:var(--ink);
+}
+html[data-theme="light"] .lede,
+html[data-theme="dark"] .lede,
+html[data-theme="light"] .crumb,
+html[data-theme="dark"] .crumb,
+html[data-theme="light"] .field-help,
+html[data-theme="dark"] .field-help,
+html[data-theme="light"] .muted,
+html[data-theme="dark"] .muted,
+html[data-theme="light"] .tr17,
+html[data-theme="dark"] .tr17,
+html[data-theme="light"] .hint,
+html[data-theme="dark"] .hint,
+html[data-theme="light"] .lead,
+html[data-theme="dark"] .lead{
+  color:var(--muted)!important;
+}
+html[data-theme="light"] .note,
+html[data-theme="dark"] .note,
+html[data-theme="light"] .warn,
+html[data-theme="dark"] .warn,
+html[data-theme="light"] .example-flag,
+html[data-theme="dark"] .example-flag{
+  background-color:var(--card)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="dark"] .note{background:#163056!important;border-left-color:#3b82f6!important}
+html[data-theme="dark"] .warn{background:#3b2a12!important;border-left-color:#f59e0b!important}
+html[data-theme="dark"] .example-flag{background:#3b1515!important;border-left-color:#ef4444!important}
+html[data-theme="light"] .kicker,
+html[data-theme="dark"] .kicker{color:#fff}
+
+/* Menu follows the same theme (overrides the old inline #111 panel).
+   Compact 28px pills, 6 columns on wide screens, 4 mid, 2 on mobile.
+   Per-section accent colour is set as --im-accent on each pill. */
+nav.site,
+nav.site.im{
+  display:flex!important;
+  flex-direction:column;
+  align-items:stretch;
+  box-sizing:border-box;
+  width:100%;
+  margin:0!important;
+  padding:6px 12px 8px;
+  gap:6px;
+  background:var(--menu-bg)!important;
+  color:var(--menu-fg)!important;
+  border-bottom:1px solid var(--line)!important;
+  font:650 11.5px/1 system-ui,Arial,sans-serif;
+}
+nav.site.im .im-main,
+nav.site.im .im-sub-pills{
+  display:grid!important;
+  width:100%;
+  gap:4px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:stretch;
+}
+nav.site.im details.im-sub,
+nav.site.im .im-sub{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  box-sizing:border-box;
+  gap:4px;
+  margin:0;
+  padding:6px 8px;
+  border-left:3px solid var(--im-accent,var(--menu-on,#2563eb))!important;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 10%,transparent)!important;
+  border-radius:8px;
+}
+nav.site.im a.sl,
+nav.site.im summary.sl{
+  color:var(--link)!important;
+  font-size:12px;
+  font-weight:700;
+  text-decoration:none;
+  padding:0 2px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  list-style:none;
+}
+nav.site.im summary.sl::-webkit-details-marker{display:none}
+nav.site.im a.mi{
+  display:flex!important;
+  align-items:center;
+  gap:5px;
+  box-sizing:border-box;
+  width:100%;
+  height:28px;
+  min-height:28px;
+  max-height:28px;
+  min-width:0;
+  padding:0 8px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--im-accent,#2563eb) 40%,var(--menu-pill-bd,#3a4456))!important;
+  background:var(--menu-pill)!important;
+  color:var(--menu-pill-fg)!important;
+  text-decoration:none!important;
+  transition:background .12s;
+}
+nav.site.im a.mi:hover{background:color-mix(in srgb,var(--im-accent,#2563eb) 16%,var(--menu-hover))!important}
+nav.site.im a.mi.on{
+  background:var(--im-accent,var(--menu-on,#2563eb))!important;
+  border-color:var(--im-accent,var(--menu-on,#2563eb))!important;
+  color:var(--menu-on-fg)!important;
+}
+nav.site.im a.mi.sm{font-size:11px;height:28px;min-height:28px;max-height:28px}
+nav.site.im a.mi .ic{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 22%,transparent);
+  font-size:11px;
+  line-height:1;
+}
+nav.site.im a.mi.on .ic{background:rgba(255,255,255,.22)}
+nav.site.im a.mi .im-l{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  line-height:1;
+  text-align:left;
+}
+nav.site.im a.mi .im-n{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  margin-left:auto;
+  min-width:14px;
+  height:14px;
+  padding:0 4px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:700;
+  line-height:1;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 35%,#93c5fd);
+  color:#0f172a;
+}
+nav.site.im a.mi.on .im-n{background:#fff;color:#1d4ed8}
+nav.site.im a.mi .im-seq{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:999px;
+  font-size:10px!important;
+  font-weight:800;
+  line-height:1;
+  background:#0f172a!important;
+  color:#fff!important;
+}
+html[data-theme="dark"] nav.site.im a.mi .im-seq{
+  background:#f8fafc!important;
+  color:#0f172a!important;
+}
+nav.site.im a.mi.on .im-seq{
+  background:#fff!important;
+  color:var(--im-accent,#1d4ed8)!important;
+}
+nav.site.im a.mi .im-dot{
+  width:7px;height:7px;border-radius:50%;background:#22c55e;flex:none;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--im-accent,#2563eb) 18%,transparent);
+}
+nav.site.im .im-stats{
+  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  font:600 11px/1.3 system-ui,Arial,sans-serif;color:var(--menu-fg);padding:2px 2px 0;opacity:.9;
+}
+nav.site.im .im-stats a{color:var(--link);text-decoration:none}
+
+/* Suggest + Dark sit on a right-aligned toolbar row above the menu grid, not in a pill cell. */
+#tt-wrap{
+  position:static!important;
+  z-index:auto;
+  display:flex;
+  flex-wrap:nowrap;
+  gap:6px;
+  align-items:center;
+  justify-content:flex-end;
+  box-sizing:border-box;
+  width:100%;
+  height:28px;
+  padding:0;
+  flex:none;
+}
+#sg-link,#tt-btn,#mm-link{
+  font:600 12px/1 system-ui,Arial,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:28px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid var(--btn-bd);
+  background:var(--btn-bg);
+  color:var(--btn-fg);
+  cursor:pointer;
+  opacity:.92;
+  text-decoration:none;
+  white-space:nowrap;
+  flex:none;
+}
+#sg-link:hover,#tt-btn:hover,#mm-link:hover{opacity:1}
+#mm-link{width:28px;padding:0}
+#mm-link svg{display:block;flex:none}
+#sg-link .sg-short{display:none}
+@media (max-width:1099px){
+  nav.site.im .im-main,
+  nav.site.im .im-sub-pills{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  nav.site.im .im-main,
+  nav.site.im .im-sub-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tt-wrap{flex-wrap:nowrap;width:100%;height:28px}
+  #sg-link .sg-wide{display:none}
+  #sg-link .sg-short{display:inline}
+  #sg-link,#tt-btn,#mm-link{height:28px;padding:0 10px}
+  nav.site.im summary.sl .im-toggle{display:inline}
+}
+@media (min-width:721px){
+  nav.site.im summary.sl .im-toggle{display:none}
+}
+
+/* SVG labels on themed canvases: dark text on light, light text on dark.
+   Coloured strokes/fills on the boxes themselves are left alone. */
+html[data-theme="dark"] .treewrap svg rect.box,
+html[data-theme="dark"] .treewrap svg rect[fill="#fff"],
+html[data-theme="dark"] .treewrap svg rect[fill="#ffffff"],
+html[data-theme="dark"] svg.arch rect[fill="#fff"]{
+  fill:var(--card);
+}
+html[data-theme="dark"] .treewrap svg text,
+html[data-theme="dark"] svg.arch text[fill="#0f172a"],
+html[data-theme="dark"] svg.arch text[fill="#475569"]{
+  fill:var(--ink);
+}
+html[data-theme="light"] .treewrap{background:var(--card)!important}
+
+/* APIC dialog replicas: keep the form chrome readable in both themes. */
+html[data-theme="dark"] .apic{
+  background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important;
+}
+html[data-theme="dark"] .apic .fake-input,
+html[data-theme="dark"] .apic input,
+html[data-theme="dark"] .apic select{
+  background:#0f172a!important;color:#e2e8f0!important;border-color:#475569!important;
+}
+
+/* Copy buttons and chips */
+html[data-theme="dark"] .copy,
+html[data-theme="dark"] .copy-dn{
+  background:var(--btn-bg)!important;color:var(--btn-fg)!important;border-color:var(--btn-bd)!important;
+}
+html[data-theme="dark"] a.dn-chip:hover{background:#1e3a5f!important;color:#93c5fd!important}
+
+/* Visitor badge stays green; don't force ink on it. */
+.uv,.uvc{color:#fff!important}
+
+</style>
+<style id="page-extra">
+
+/* Site chrome on top of the standalone subnet guide. The guide keeps its own light APIC canvas. */
+body{
+  max-width: none !important;
+  width: 100% !important;
+  margin-left: 0 !important;
+  margin-right: 0 !important;
+  background-color: #f1f5f9 !important;
+  color: #1e293b !important;
+  padding: 20px !important;
+}
+nav.site{
+  max-width: 1240px;
+  margin: 0 auto 12px;
+}
+.zf-chrome{
+  max-width: 1240px;
+  margin: 0 auto 16px;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+.zf-chrome .tr17{
+  display: block;
+  width: 100%;
+  margin: 0 0 10px;
+  text-align: right;
+}
+.zf-chrome .bc, .zf-chrome .ver{
+  margin: 0 0 8px;
+  font-size: 13px;
+}
+.zf-chrome .bc a, .zf-chrome .ver a{ color: #1d4ed8; text-decoration: none; }
+.zf-chrome .bc a:hover, .zf-chrome .ver a:hover{ text-decoration: underline; }
+.zf-chrome .ver{ color: #475569; }
+.zf-tail{
+  max-width: 1240px;
+  margin: 28px auto 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  color: #1e293b;
+}
+.zf-tail h2{ font-size: 18px; margin: 24px 0 8px; }
+.zf-tail a{ color: #1d4ed8; }
+.zf-tail .meta{ font-size: 13px; color: #475569; }
+.zf-tail ul{ padding-left: 20px; }
+
+</style>
+
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cisco ACI - Subnet Options, Diagrams & Scenario Comparison</title>
+  <style>
+    :root {
+      --apic-header: #1e293b;
+      --apic-blue: #0088ce;
+      --apic-blue-dark: #006da6;
+      --apic-green: #16a34a;
+      --apic-amber: #d97706;
+      --apic-purple: #7c3aed;
+      --border-color: #cbd5e1;
+      --bg-page: #f1f5f9;
+      --text-main: #1e293b;
+      --text-muted: #475569;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding: 20px;
+    }
+
+    .page-wrapper {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    /* Header Banner */
+    .header-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+      color: #fff;
+      padding: 20px 26px;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.15);
+    }
+
+    .header-banner h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 600;
+    }
+
+    .header-banner p {
+      margin: 4px 0 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+
+    .offline-pill {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Main Grid */
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 980px) {
+      .top-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* APIC Dialog Box */
+    .apic-dialog {
+      background: #ffffff;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+      border: 1px solid var(--border-color);
+      overflow: hidden;
+    }
+
+    .apic-topbar {
+      background: var(--apic-header);
+      color: #fff;
+      padding: 9px 16px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dialog-header {
+      padding: 14px 22px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dialog-header h2 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 500;
+    }
+
+    .dialog-body {
+      padding: 16px 20px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 195px 1fr;
+      align-items: start;
+      margin-bottom: 10px;
+      gap: 12px;
+      padding: 6px 8px;
+      border-radius: 5px;
+      transition: background 0.15s;
+      cursor: pointer;
+    }
+
+    .form-row:hover, .form-row.active-row {
+      background-color: #eff6ff;
+    }
+
+    .form-label {
+      text-align: right;
+      font-size: 12.5px;
+      color: #334155;
+      padding-top: 4px;
+      font-weight: 600;
+    }
+
+    .form-control input[type="text"],
+    .form-control textarea,
+    .form-control select {
+      width: 100%;
+      max-width: 290px;
+      padding: 5px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12.5px;
+    }
+
+    .form-control input[type="text"]:focus,
+    .form-control textarea:focus,
+    .form-control select:focus {
+      outline: none;
+      border-color: var(--apic-blue);
+      box-shadow: 0 0 0 2px rgba(0, 136, 206, 0.15);
+    }
+
+    .sub-hint {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .checkbox-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-top: 2px;
+    }
+
+    .checkbox-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12.5px;
+      color: #1e293b;
+      cursor: pointer;
+    }
+
+    .checkbox-item input[type="checkbox"] {
+      accent-color: var(--apic-blue);
+      width: 14px;
+      height: 14px;
+      cursor: pointer;
+    }
+
+    .pill-toggle {
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      overflow: hidden;
+    }
+
+    .pill-toggle button {
+      border: none;
+      padding: 4px 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+      color: #475569;
+    }
+
+    .pill-toggle button.active {
+      background: var(--apic-blue);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .dialog-footer {
+      padding: 12px 22px;
+      border-top: 1px solid #e2e8f0;
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      background: #f8fafc;
+    }
+
+    .btn {
+      padding: 6px 16px;
+      border-radius: 16px;
+      font-size: 12.5px;
+      border: none;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-cancel { background: #64748b; color: #fff; }
+    .btn-submit { background: var(--apic-blue); color: #fff; }
+
+    /* Cards & Right Panel */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .card h3 {
+      margin: 0 0 10px 0;
+      font-size: 15px;
+      color: #0f172a;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      font-size: 11px;
+      border-radius: 12px;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .doc-text {
+      font-size: 13px;
+      line-height: 1.55;
+      color: #334155;
+    }
+
+    /* Scenario Selector Pills */
+    .presets {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .preset-btn {
+      font-size: 12px;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      border-radius: 6px;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 500;
+      color: #1e293b;
+      transition: all 0.15s;
+    }
+
+    .preset-btn:hover, .preset-btn.active-preset {
+      border-color: var(--apic-blue);
+      background: #eff6ff;
+      color: var(--apic-blue-dark);
+      font-weight: 600;
+    }
+
+    /* SVG Diagram Container */
+    .diagram-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .diagram-caption {
+      font-size: 12px;
+      color: #475569;
+      margin-top: 8px;
+      font-weight: 500;
+    }
+
+    /* JSON Box */
+    pre {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 12px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      overflow-x: auto;
+      margin: 0;
+      max-height: 220px;
+    }
+
+    .copy-btn {
+      font-size: 11px;
+      padding: 4px 10px;
+      background: var(--apic-blue);
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    /* Comparison Table Section */
+    .table-card {
+      background: #fff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+      overflow-x: auto;
+    }
+
+    .table-card h3 {
+      margin: 0 0 6px 0;
+      font-size: 16px;
+      color: #0f172a;
+    }
+
+    .table-subtitle {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      min-width: 900px;
+    }
+
+    th {
+      background: #1e293b;
+      color: #fff;
+      text-align: left;
+      padding: 10px 12px;
+      font-weight: 600;
+    }
+
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      vertical-align: top;
+      line-height: 1.45;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fafc;
+    }
+
+    tr:hover td {
+      background: #eff6ff;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      margin: 1px 2px 1px 0;
+    }
+
+    .tag-blue { background: #dbeafe; color: #1e40af; }
+    .tag-green { background: #dcfce7; color: #166534; }
+    .tag-amber { background: #fef3c7; color: #92400e; }
+    .tag-purple { background: #f3e8ff; color: #6b21a8; }
+    .tag-gray { background: #e2e8f0; color: #334155; }
+  </style>
+</head>
+<body>
+
+<!-- theme-toggle v2 -->
+<script id="tt-script">(function(){
+function preferred(){
+  try{var t=localStorage.getItem('siteTheme');if(t==='light'||t==='dark')return t}catch(e){}
+  return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
+function apply(m){
+  var h=document.documentElement;
+  h.setAttribute('data-theme',m);
+  h.style.colorScheme=m;
+  h.classList.remove('tt-invert');
+  var btn=document.getElementById('tt-btn');
+  if(btn){
+    btn.textContent=(m==='dark')?'\u2600\uFE0F Light':'\uD83C\uDF19 Dark';
+    btn.title='Switch to '+(m==='dark'?'light':'dark')+' theme';
+  }
+}
+var wrap=document.createElement('div');wrap.id='tt-wrap';
+var sg=document.createElement('a');sg.id='sg-link';sg.target='_blank';sg.rel='noopener noreferrer';
+sg.href='https://github.com/amoeoo-coles/amoeoo-coles.github.io/issues/new?labels=suggestion&title='+encodeURIComponent('Suggestion: '+(document.title||'page'))+'&body='+encodeURIComponent('Page: '+location.href);
+sg.title='Have an idea? Suggest on GitHub';
+sg.innerHTML='\uD83D\uDCA1 <span class="sg-wide">Have an idea? Suggest on GitHub \u203A</span><span class="sg-short">Suggest</span>';
+wrap.appendChild(sg);
+var mm=document.createElement('a');mm.id='mm-link';mm.href='/mindmap/';mm.title='Mind map';mm.setAttribute('aria-label','Mind map');
+mm.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.25" fill="currentColor"/><circle cx="12" cy="4.25" r="1.7" fill="currentColor"/><circle cx="19.1" cy="15.6" r="1.7" fill="currentColor"/><circle cx="4.9" cy="15.6" r="1.7" fill="currentColor"/><path d="M12 9.7V5.95M13.85 13.2l3.7 1.85M10.15 13.2L6.45 15.05" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>';
+wrap.appendChild(mm);
+var btn=document.createElement('button');btn.id='tt-btn';btn.type='button';wrap.appendChild(btn);
+var b=document.body;
+if(b){b.insertBefore(wrap,b.firstChild)}
+btn.onclick=function(){var m=preferred()==='dark'?'light':'dark';try{localStorage.setItem('siteTheme',m)}catch(e){}apply(m);};
+apply(preferred());
+function place(){var nav=document.querySelector('nav.site.im');var w=document.getElementById('tt-wrap');if(nav&&w&&(w.parentNode!==nav||nav.firstChild!==w))nav.insertBefore(w,nav.firstChild)}
+place();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place);
+})();</script>
+
+<!-- site-menu v1 --><nav class="site"><a href="/">Home</a></nav>
+<div class="zf-chrome">
+<!--arr-uv-tr17 v1--><div class="tr17" style="margin-left:auto;text-align:right;font-size:13px;color:#bbb"><a href="/visitors/" style="color:#fff;text-decoration:none"><span class="uv" style="margin-left:8px;background:#198754;color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;white-space:nowrap">Unique visitors (this page): <b class="uvc">…</b></span></a><span class="uvt" style="font-size:11px;color:#888"></span></div><!--/arr-uv-tr17-->
+<p class="bc"><a href="/zfrontier/">zFrontier</a> · <a href="/zfrontier/ScenariosACI/">ScenariosACI</a> · Subnet</p>
+<p class="ver"><a href="/zfrontier/ScenariosACI/subnet/history/">v1 · 30 Nov 2026, 7:28 PM AEDT</a></p>
+</div>
+
+
+<div class="page-wrapper">
+  <!-- Top Header -->
+  <div class="header-banner">
+    <div>
+      <h1>Cisco ACI Bridge Domain Subnet (<code>fvSubnet</code>) — Interactive Architecture Guide</h1>
+      <p>Explore dialog box flags, live topology diagrams, scenario comparisons, and APIC REST API payloads.</p>
+    </div>
+    <div class="offline-pill">100% Offline GitBook Widget</div>
+  </div>
+
+  <!-- Interactive Builder + Diagram Grid -->
+  <div class="top-grid">
+    <!-- Left: APIC Create Subnet Dialog -->
+    <div class="apic-dialog">
+      <div class="apic-topbar">
+        <span><strong>Cisco APIC</strong> &gt; Tenant1 &gt; Networking &gt; Bridge Domains &gt; BD1 &gt; Subnets</span>
+        <span>Create Subnet</span>
+      </div>
+
+      <div class="dialog-header">
+        <h2>Create Subnet</h2>
+        <span style="font-size:12px;color:#64748b;">Object: <code>fvSubnet</code></span>
+      </div>
+
+      <div class="dialog-body">
+        <div class="form-row active-row" data-topic="gateway">
+          <div class="form-label">Gateway IP:</div>
+          <div class="form-control">
+            <input type="text" id="gatewayIp" value="10.10.10.1/24" placeholder="address/mask" />
+            <div class="sub-hint">address/mask (Anycast SVI on Leaf switches)</div>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="virtual">
+          <div class="form-label">Treat as virtual IP address:</div>
+          <div class="form-control">
+            <label class="checkbox-item">
+              <input type="checkbox" id="virtualIp" />
+              <span>Virtual IP (<code>virtual</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="primary">
+          <div class="form-label">Make this IP address primary:</div>
+          <div class="form-control">
+            <label class="checkbox-item">
+              <input type="checkbox" id="primaryIp" />
+              <span>Preferred / Primary IP (<code>preferred</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="scope">
+          <div class="form-label">Scope:</div>
+          <div class="form-control checkbox-group">
+            <label class="checkbox-item">
+              <input type="checkbox" id="scopePublic" />
+              <span>Advertised Externally (<code>public</code>)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="scopeShared" />
+              <span>Shared between VRFs (<code>shared</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="description">
+          <div class="form-label">Description:</div>
+          <div class="form-control">
+            <textarea id="descr" rows="2" placeholder="optional"></textarea>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="control">
+          <div class="form-label">Subnet Control:</div>
+          <div class="form-control checkbox-group">
+            <label class="checkbox-item">
+              <input type="checkbox" id="ctrlNd" checked />
+              <span>ND RA Prefix (<code>nd</code>)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="ctrlNoGw" />
+              <span>No Default SVI Gateway (<code>no-default-gateway</code>)</span>
+            </label>
+            <label class="checkbox-item">
+              <input type="checkbox" id="ctrlQuerier" />
+              <span>Querier IP (<code>querier</code>)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="dplearning">
+          <div class="form-label">IP Data-plane Learning:</div>
+          <div class="form-control">
+            <div class="pill-toggle">
+              <button type="button" id="dpDisabled">Disabled</button>
+              <button type="button" id="dpEnabled" class="active">Enabled</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="l3out">
+          <div class="form-label">L3 Out for Route Profile:</div>
+          <div class="form-control">
+            <select id="l3outSelect">
+              <option value="">select a value</option>
+              <option value="L3Out-WAN">L3Out-WAN</option>
+              <option value="L3Out-Core-BGP">L3Out-Core-BGP</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="ndpolicy">
+          <div class="form-label">ND RA Prefix Policy:</div>
+          <div class="form-control">
+            <select id="ndPolicySelect">
+              <option value="">select a value</option>
+              <option value="default">default</option>
+              <option value="custom-ipv6-ra">custom-ipv6-ra</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row" data-topic="tags">
+          <div class="form-label">Policy Tags:</div>
+          <div class="form-control">
+            <input type="text" id="policyTag" placeholder="e.g., tier-web (optional)" />
+          </div>
+        </div>
+      </div>
+
+      <div class="dialog-footer">
+        <button type="button" class="btn btn-cancel" id="resetBtn">Reset</button>
+        <button type="button" class="btn btn-submit" id="generateBtn">Refresh</button>
+      </div>
+    </div>
+
+    <!-- Right: Topology Diagram + Inspector + JSON -->
+    <div class="right-col">
+      <!-- Interactive Scenario & Architecture Diagram -->
+      <div class="card">
+        <h3>
+          <span>Architecture &amp; Packet Flow Diagram</span>
+          <span style="font-size:11px;font-weight:normal;color:#64748b;">Select a scenario preset</span>
+        </h3>
+        <div class="presets">
+          <button class="preset-btn active-preset" id="btn-internal" onclick="applyPreset('internal')">1. Private Internal Subnet</button>
+          <button class="preset-btn" id="btn-external" onclick="applyPreset('external')">2. External Routed (L3Out)</button>
+          <button class="preset-btn" id="btn-shared" onclick="applyPreset('shared')">3. Shared Service (Inter-VRF)</button>
+          <button class="preset-btn" id="btn-l2only" onclick="applyPreset('l2only')">4. External Firewall GW (No SVI)</button>
+        </div>
+
+        <div class="diagram-box" id="diagramContainer">
+          <!-- Dynamic SVG rendered by JS -->
+        </div>
+        <div class="diagram-caption" id="diagramCaption"></div>
+      </div>
+
+      <!-- Field Inspector -->
+      <div class="card">
+        <h3>Field Inspector (Click any row on the left)</h3>
+        <span class="badge" id="topicBadge">Gateway IP (address/mask)</span>
+        <div class="doc-text" id="topicDescription">
+          Defines the pervasive SVI (Switched Virtual Interface) IP address and subnet mask for the Bridge Domain. Every leaf switch where this BD is deployed instantiates this Anycast Gateway IP.
+        </div>
+      </div>
+
+      <!-- Live JSON -->
+      <div class="card">
+        <h3>
+          <span>APIC REST API Payload (<code>fvSubnet</code>)</span>
+          <button class="copy-btn" onclick="copyJson()">Copy JSON</button>
+        </h3>
+        <pre id="jsonOutput"></pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom: Full Comparison Table -->
+  <div class="table-card">
+    <h3>Cisco ACI Subnet Scenarios — Side-by-Side Comparison Matrix</h3>
+    <div class="table-subtitle">Compare how Scope, Subnet Control, and Data-Plane Learning flags change ACI forwarding and routing behavior. Click any row to load its configuration into the simulator above.</div>
+    <table>
+      <thead>
+        <tr>
+          <th style="width:17%;">Deployment Scenario</th>
+          <th style="width:16%;">Scope Flags</th>
+          <th style="width:16%;">Subnet Control &amp; IP Flags</th>
+          <th style="width:12%;">IP DP Learning</th>
+          <th style="width:17%;">Default Gateway Owner</th>
+          <th style="width:22%;">Typical Use Case &amp; Notes</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr style="cursor:pointer;" onclick="applyPreset('internal')">
+          <td><strong>1. Private Internal Subnet</strong></td>
+          <td><span class="tag tag-gray">private</span> (Both unchecked)</td>
+          <td><span class="tag tag-blue">ND RA Prefix</span> (Default)</td>
+          <td><span class="tag tag-green">Enabled</span></td>
+          <td><strong>ACI Leaf SVI</strong> (Pervasive Anycast GW)</td>
+          <td>Standard East-West application tiers inside a single VRF. Never advertised outside the fabric via L3Out.</td>
+        </tr>
+        <tr style="cursor:pointer;" onclick="applyPreset('external')">
+          <td><strong>2. Advertised Externally (North-South)</strong></td>
+          <td><span class="tag tag-blue">public</span> (Advertised Externally)</td>
+          <td><span class="tag tag-blue">ND RA Prefix</span><br><span class="tag tag-gray">+ L3Out Association</span></td>
+          <td><span class="tag tag-green">Enabled</span></td>
+          <td><strong>ACI Leaf SVI</strong> (Pervasive Anycast GW)</td>
+          <td>Subnets reachable from WAN/Campus via Border Leaf L3Out. Requires matching L3Out contract &amp; route export policy.</td>
+        </tr>
+        <tr style="cursor:pointer;" onclick="applyPreset('shared')">
+          <td><strong>3. Shared Service (Inter-VRF / Tenant)</strong></td>
+          <td><span class="tag tag-blue">public</span> + <span class="tag tag-purple">shared</span> (Shared between VRFs)</td>
+          <td><span class="tag tag-blue">ND RA Prefix</span></td>
+          <td><span class="tag tag-green">Enabled</span></td>
+          <td><strong>ACI Leaf SVI</strong> (Pervasive Anycast GW)</td>
+          <td>DNS, AD, NTP, or shared DBs in <code>common</code> or Provider VRF. Enables route leaking across VRFs when paired with a Global/Tenant contract.</td>
+        </tr>
+        <tr style="cursor:pointer;" onclick="applyPreset('l2only')">
+          <td><strong>4. Firewall / Router as Default GW</strong></td>
+          <td><span class="tag tag-gray">private</span></td>
+          <td><span class="tag tag-amber">No Default SVI Gateway</span></td>
+          <td><span class="tag tag-amber">Disabled</span> (Recommended)</td>
+          <td><strong>External Firewall / Router</strong></td>
+          <td>L2 migration or perimeter DMZ where an external firewall owns the gateway IP. ACI acts as pure L2 fabric; disabling IP DP learning prevents IP flapping.</td>
+        </tr>
+        <tr>
+          <td><strong>5. Multi-Subnet BD (Secondary IP)</strong></td>
+          <td><span class="tag tag-blue">public</span> or <span class="tag tag-gray">private</span></td>
+          <td><span class="tag tag-green">Make this IP primary</span> (on primary subnet only)</td>
+          <td><span class="tag tag-green">Enabled</span></td>
+          <td><strong>ACI Leaf SVI</strong> (Multiple SVIs on same BD)</td>
+          <td>Adding a secondary subnet during IP re-addressing. Checking <em>Primary</em> forces ACI leaves to source ARP/DHCP relay packets from that specific IP.</td>
+        </tr>
+        <tr>
+          <td><strong>6. PBR / Load Balancer DSR VIP</strong></td>
+          <td><span class="tag tag-blue">public</span> or <span class="tag tag-gray">private</span></td>
+          <td><span class="tag tag-purple">Treat as virtual IP</span><br><span class="tag tag-blue">Querier IP</span> (if multicast)</td>
+          <td><span class="tag tag-amber">Disabled</span> (for DSR/Asymmetric)</td>
+          <td><strong>ACI Leaf SVI / VIP</strong></td>
+          <td>Policy-Based Redirect (PBR) IP SLA tracking or Direct Server Return (DSR) VIPs where asymmetric traffic would otherwise cause endpoint move faults.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  const topics = {
+    gateway: {
+      badge: "Gateway IP (address/mask)",
+      text: "Defines the pervasive SVI (Switched Virtual Interface) IP address and mask (e.g., 10.10.10.1/24). Every leaf switch hosting endpoints in this Bridge Domain instantiates this Anycast Gateway IP."
+    },
+    virtual: {
+      badge: "Treat as virtual IP address (virtual)",
+      text: "Marks the subnet IP as a Virtual IP (VIP). Used with Policy-Based Redirect (PBR) / IP SLA tracking or Anycast services where the IP acts as a virtual endpoint rather than a standard physical SVI."
+    },
+    primary: {
+      badge: "Make this IP address primary (preferred)",
+      text: "When a Bridge Domain has multiple subnets, checking this designates which subnet IP the leaf switch uses as the source IP for control-plane packets (such as ARP requests or DHCP relay)."
+    },
+    scope: {
+      badge: "Scope (private / public / shared)",
+      text: "<strong>Unchecked (Private):</strong> Stays strictly inside its VRF.<br><strong>Advertised Externally (Public):</strong> Permitted to be advertised out via an L3Out.<br><strong>Shared between VRFs (Shared):</strong> Allows route leaking across VRFs/Tenants (note: for Shared Services, subnets are often also defined under the Provider EPG)."
+    },
+    description: {
+      badge: "Description (descr)",
+      text: "Optional metadata field to document the application tier, VLAN migration mapping, or owner of this subnet."
+    },
+    control: {
+      badge: "Subnet Control (nd / no-default-gateway / querier)",
+      text: "<strong>ND RA Prefix:</strong> Enables IPv6 Router Advertisements.<br><strong>No Default SVI Gateway:</strong> Disables default gateway routing on ACI leaves (used when an external firewall/router owns the gateway IP).<br><strong>Querier IP:</strong> Enables this IP as the IGMP Querier for multicast snooping."
+    },
+    dplearning: {
+      badge: "IP Data-plane Learning (ipDPLearning)",
+      text: "<strong>Enabled (Default):</strong> Leaf switches learn endpoint IP-to-MAC bindings from data-plane packets.<br><strong>Disabled:</strong> Stops data-plane IP learning on this subnet—recommended when Direct Server Return (DSR) load balancers or external firewalls cause asymmetric flows or IP move/flapping."
+    },
+    l3out: {
+      badge: "L3 Out for Route Profile",
+      text: "Associates this subnet with a specific L3Out Route Profile to control route-map attributes (such as BGP communities, MED, or OSPF metrics) when advertised externally."
+    },
+    ndpolicy: {
+      badge: "ND RA Prefix Policy",
+      text: "Attaches an IPv6 Neighbor Discovery Router Advertisement policy to customize RA lifetimes, Managed (M), and Other (O) stateful DHCPv6 flags."
+    },
+    tags: {
+      badge: "Policy Tags (tagInst)",
+      text: "Assigns searchable key/label tags to the Managed Object (MO) for automation scripts (Ansible/Terraform) and inventory filtering."
+    }
+  };
+
+  const diagrams = {
+    internal: {
+      caption: "Scenario 1: Traffic is routed locally between EPGs inside VRF-Prod via the Leaf Anycast SVI (10.10.10.1/24). Blocked from L3Out.",
+      svg: `
+        <svg viewBox="0 0 540 210" width="100%" height="205">
+          <rect x="15" y="15" width="320" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="25" y="34" font-size="11" font-weight="bold" fill="#1d4ed8">ACI Fabric — Tenant1 / VRF-Prod (Private Scope)</text>
+          
+          <rect x="30" y="50" width="130" height="65" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="95" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Leaf 101 (BD1)</text>
+          <text x="95" y="86" text-anchor="middle" font-size="10" fill="#0369a1">SVI: 10.10.10.1/24</text>
+          <text x="95" y="102" text-anchor="middle" font-size="9.5" fill="#16a34a">IP DP Learn: ON</text>
+
+          <rect x="190" y="50" width="130" height="65" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="255" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Leaf 102 (BD2)</text>
+          <text x="255" y="86" text-anchor="middle" font-size="10" fill="#0369a1">SVI: 10.10.20.1/24</text>
+          <text x="255" y="102" text-anchor="middle" font-size="9.5" fill="#475569">Same VRF-Prod</text>
+
+          <rect x="45" y="140" width="100" height="38" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="95" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">EPG-Web</text>
+
+          <rect x="205" y="140" width="100" height="38" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="255" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">EPG-App</text>
+
+          <line x1="95" y1="115" x2="95" y2="140" stroke="#334155" stroke-width="1.5"/>
+          <line x1="255" y1="115" x2="255" y2="140" stroke="#334155" stroke-width="1.5"/>
+          <path d="M 160 82 L 190 82" stroke="#16a34a" stroke-width="2.5" marker-end="url(#arrow)"/>
+          <text x="175" y="75" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#16a34a">VXLAN</text>
+
+          <!-- External Blocked -->
+          <rect x="380" y="50" width="140" height="65" rx="6" fill="#f8fafc" stroke="#94a3b8" stroke-dasharray="4"/>
+          <text x="450" y="75" text-anchor="middle" font-size="11" font-weight="bold" fill="#64748b">External WAN / L3Out</text>
+          <text x="450" y="94" text-anchor="middle" font-size="10" fill="#dc2626">Route Not Advertised</text>
+          <line x1="335" y1="82" x2="380" y2="82" stroke="#dc2626" stroke-width="2" stroke-dasharray="3"/>
+          <text x="357" y="76" text-anchor="middle" font-size="12" font-weight="bold" fill="#dc2626">✕</text>
+        </svg>
+      `
+    },
+    external: {
+      caption: "Scenario 2: 'Advertised Externally (public)' allows Border Leaf L3Out-WAN to export 172.16.20.0/24 to external routers.",
+      svg: `
+        <svg viewBox="0 0 540 210" width="100%" height="205">
+          <rect x="15" y="15" width="320" height="180" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.5"/>
+          <text x="25" y="34" font-size="11" font-weight="bold" fill="#1d4ed8">ACI Fabric — Tenant1 / VRF-Prod (Public Scope)</text>
+          
+          <rect x="30" y="50" width="135" height="65" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="97" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Compute Leaf (BD1)</text>
+          <text x="97" y="86" text-anchor="middle" font-size="10" fill="#0369a1">SVI: 172.16.20.1/24</text>
+          <text x="97" y="102" text-anchor="middle" font-size="9.5" fill="#16a34a">Scope: Public</text>
+
+          <rect x="190" y="50" width="130" height="65" rx="6" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+          <text x="255" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Border Leaf</text>
+          <text x="255" y="86" text-anchor="middle" font-size="10" fill="#0369a1">L3Out-WAN</text>
+          <text x="255" y="102" text-anchor="middle" font-size="9.5" fill="#475569">BGP / OSPF Export</text>
+
+          <rect x="45" y="140" width="105" height="38" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="97" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">EPG-Web</text>
+
+          <line x1="97" y1="115" x2="97" y2="140" stroke="#334155" stroke-width="1.5"/>
+          <line x1="165" y1="82" x2="190" y2="82" stroke="#16a34a" stroke-width="2.5"/>
+
+          <!-- External Allowed -->
+          <rect x="380" y="50" width="140" height="65" rx="6" fill="#dcfce7" stroke="#16a34a" stroke-width="1.5"/>
+          <text x="450" y="73" text-anchor="middle" font-size="11" font-weight="bold" fill="#14532d">WAN Core Router</text>
+          <text x="450" y="90" text-anchor="middle" font-size="9.5" fill="#166534">Learns 172.16.20.0/24</text>
+          <text x="450" y="104" text-anchor="middle" font-size="9" fill="#166534">(Contract Required)</text>
+          <line x1="320" y1="82" x2="380" y2="82" stroke="#16a34a" stroke-width="2.5"/>
+          <text x="350" y="74" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#16a34a">N-S</text>
+        </svg>
+      `
+    },
+    shared: {
+      caption: "Scenario 3: 'Shared between VRFs (shared)' leaks 192.168.50.0/24 across VRF boundaries for shared DNS/AD/DB services.",
+      svg: `
+        <svg viewBox="0 0 540 210" width="100%" height="205">
+          <!-- Provider VRF -->
+          <rect x="15" y="15" width="235" height="180" rx="8" fill="#f3e8ff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="25" y="34" font-size="11" font-weight="bold" fill="#5b21b6">Tenant: common / VRF-Shared</text>
+          
+          <rect x="35" y="50" width="195" height="65" rx="6" fill="#ffffff" stroke="#7c3aed" stroke-width="1.5"/>
+          <text x="132" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Leaf 101 (BD-Shared)</text>
+          <text x="132" y="86" text-anchor="middle" font-size="10" fill="#6d28d9">SVI: 192.168.50.1/24</text>
+          <text x="132" y="102" text-anchor="middle" font-size="9.5" fill="#7c3aed">Scope: Public + Shared</text>
+
+          <rect x="65" y="140" width="135" height="38" rx="5" fill="#ede9fe" stroke="#7c3aed"/>
+          <text x="132" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#4c1d95">EPG-Shared-DNS/AD</text>
+          <line x1="132" y1="115" x2="132" y2="140" stroke="#334155" stroke-width="1.5"/>
+
+          <!-- Consumer VRF -->
+          <rect x="290" y="15" width="235" height="180" rx="8" fill="#eff6ff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="300" y="34" font-size="11" font-weight="bold" fill="#1d4ed8">Tenant1 / VRF-Prod (Consumer)</text>
+
+          <rect x="310" y="50" width="195" height="65" rx="6" fill="#ffffff" stroke="#2563eb" stroke-width="1.5"/>
+          <text x="407" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Leaf 102 (BD-App)</text>
+          <text x="407" y="86" text-anchor="middle" font-size="10" fill="#1d4ed8">SVI: 10.10.10.1/24</text>
+          <text x="407" y="102" text-anchor="middle" font-size="9.5" fill="#16a34a">Leaked Route: 192.168.50.0/24</text>
+
+          <rect x="340" y="140" width="135" height="38" rx="5" fill="#dbeafe" stroke="#2563eb"/>
+          <text x="407" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#1e3a8a">EPG-App-Client</text>
+          <line x1="407" y1="115" x2="407" y2="140" stroke="#334155" stroke-width="1.5"/>
+
+          <!-- Route Leak Arrow -->
+          <line x1="230" y1="82" x2="310" y2="82" stroke="#7c3aed" stroke-width="2.5"/>
+          <rect x="242" y="64" width="56" height="16" rx="3" fill="#7c3aed"/>
+          <text x="270" y="75" text-anchor="middle" font-size="9" font-weight="bold" fill="#fff">VRF Leak</text>
+        </svg>
+      `
+    },
+    l2only: {
+      caption: "Scenario 4: 'No Default SVI Gateway' + 'IP Data-plane Learning Disabled'. ACI acts as pure Layer 2; External Firewall owns the gateway.",
+      svg: `
+        <svg viewBox="0 0 540 210" width="100%" height="205">
+          <rect x="15" y="15" width="320" height="180" rx="8" fill="#fffbeb" stroke="#d97706" stroke-width="1.5"/>
+          <text x="25" y="34" font-size="11" font-weight="bold" fill="#b45309">ACI Fabric — Layer 2 Extension Mode (No SVI Routing)</text>
+          
+          <rect x="30" y="50" width="290" height="65" rx="6" fill="#ffffff" stroke="#d97706" stroke-width="1.5"/>
+          <text x="175" y="70" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f172a">Leaf 101 / 102 (BD-DMZ — L2 Flood)</text>
+          <text x="175" y="86" text-anchor="middle" font-size="10" fill="#b45309">No Default SVI GW (10.99.99.254/24 suppressed)</text>
+          <text x="175" y="102" text-anchor="middle" font-size="9.5" fill="#dc2626">IP Data-plane Learning: DISABLED (MAC-only)</text>
+
+          <rect x="85" y="140" width="180" height="38" rx="5" fill="#fef3c7" stroke="#d97706"/>
+          <text x="175" y="163" text-anchor="middle" font-size="11" font-weight="600" fill="#92400e">EPG-DMZ-Servers (GW: .1)</text>
+          <line x1="175" y1="115" x2="175" y2="140" stroke="#334155" stroke-width="1.5"/>
+
+          <!-- External Firewall -->
+          <rect x="375" y="50" width="150" height="65" rx="6" fill="#fee2e2" stroke="#dc2626" stroke-width="1.5"/>
+          <text x="450" y="72" text-anchor="middle" font-size="11" font-weight="bold" fill="#991b1b">External Firewall</text>
+          <text x="450" y="89" text-anchor="middle" font-size="10" font-weight="bold" fill="#b91c1c">Active GW: 10.99.99.1</text>
+          <text x="450" y="104" text-anchor="middle" font-size="9" fill="#7f1d1d">L2 Trunk / vPC Port</text>
+          <line x1="320" y1="82" x2="375" y2="82" stroke="#d97706" stroke-width="2.5"/>
+          <text x="347" y="74" text-anchor="middle" font-size="9.5" font-weight="bold" fill="#b45309">L2</text>
+        </svg>
+      `
+    }
+  };
+
+  let dpLearning = "enabled";
+
+  function updateJson() {
+    const ip = document.getElementById("gatewayIp").value.trim() || "10.10.10.1/24";
+    const isVirtual = document.getElementById("virtualIp").checked;
+    const isPrimary = document.getElementById("primaryIp").checked;
+    const isPublic = document.getElementById("scopePublic").checked;
+    const isShared = document.getElementById("scopeShared").checked;
+    const descr = document.getElementById("descr").value.trim();
+
+    const ctrlNd = document.getElementById("ctrlNd").checked;
+    const ctrlNoGw = document.getElementById("ctrlNoGw").checked;
+    const ctrlQuerier = document.getElementById("ctrlQuerier").checked;
+
+    const l3out = document.getElementById("l3outSelect").value;
+    const ndPolicy = document.getElementById("ndPolicySelect").value;
+    const tag = document.getElementById("policyTag").value.trim();
+
+    let scopeArr = [];
+    if (isPublic) scopeArr.push("public");
+    if (isShared) scopeArr.push("shared");
+    if (scopeArr.length === 0) scopeArr.push("private");
+
+    let ctrlArr = [];
+    if (ctrlNd) ctrlArr.push("nd");
+    if (ctrlNoGw) ctrlArr.push("no-default-gateway");
+    if (ctrlQuerier) ctrlArr.push("querier");
+
+    const children = [];
+    if (l3out) {
+      children.push({ fvRsBDSubnetToOut: { attributes: { tnL3extOutName: l3out } } });
+    }
+    if (ndPolicy) {
+      children.push({ fvRsNdPfxPol: { attributes: { tnNdPfxPolName: ndPolicy } } });
+    }
+    if (tag) {
+      children.push({ tagInst: { attributes: { name: tag } } });
+    }
+
+    const payload = {
+      fvSubnet: {
+        attributes: {
+          dn: `uni/tn-Tenant1/BD-BD1/subnet-[${ip}]`,
+          ip: ip,
+          descr: descr,
+          scope: scopeArr.join(","),
+          ctrl: ctrlArr.join(","),
+          preferred: isPrimary ? "yes" : "no",
+          virtual: isVirtual ? "yes" : "no",
+          ipDPLearning: dpLearning
+        },
+        children: children
+      }
+    };
+
+    document.getElementById("jsonOutput").textContent = JSON.stringify(payload, null, 2);
+  }
+
+  document.querySelectorAll(".form-row").forEach(row => {
+    row.addEventListener("click", () => {
+      document.querySelectorAll(".form-row").forEach(r => r.classList.remove("active-row"));
+      row.classList.add("active-row");
+      const key = row.getAttribute("data-topic");
+      if (topics[key]) {
+        document.getElementById("topicBadge").textContent = topics[key].badge;
+        document.getElementById("topicDescription").innerHTML = topics[key].text;
+      }
+    });
+  });
+
+  document.getElementById("dpDisabled").addEventListener("click", () => {
+    dpLearning = "disabled";
+    document.getElementById("dpDisabled").classList.add("active");
+    document.getElementById("dpEnabled").classList.remove("active");
+    updateJson();
+  });
+
+  document.getElementById("dpEnabled").addEventListener("click", () => {
+    dpLearning = "enabled";
+    document.getElementById("dpEnabled").classList.add("active");
+    document.getElementById("dpDisabled").classList.remove("active");
+    updateJson();
+  });
+
+  document.querySelectorAll("input, textarea, select").forEach(el => {
+    el.addEventListener("input", updateJson);
+    el.addEventListener("change", updateJson);
+  });
+
+  document.getElementById("generateBtn").addEventListener("click", updateJson);
+
+  function resetFormOnly() {
+    document.getElementById("gatewayIp").value = "10.10.10.1/24";
+    document.getElementById("virtualIp").checked = false;
+    document.getElementById("primaryIp").checked = false;
+    document.getElementById("scopePublic").checked = false;
+    document.getElementById("scopeShared").checked = false;
+    document.getElementById("descr").value = "";
+    document.getElementById("ctrlNd").checked = true;
+    document.getElementById("ctrlNoGw").checked = false;
+    document.getElementById("ctrlQuerier").checked = false;
+    document.getElementById("l3outSelect").value = "";
+    document.getElementById("ndPolicySelect").value = "";
+    document.getElementById("policyTag").value = "";
+    dpLearning = "enabled";
+    document.getElementById("dpEnabled").classList.add("active");
+    document.getElementById("dpDisabled").classList.remove("active");
+  }
+
+  document.getElementById("resetBtn").addEventListener("click", () => {
+    applyPreset("internal");
+  });
+
+  function applyPreset(type) {
+    resetFormOnly();
+    document.querySelectorAll(".preset-btn").forEach(b => b.classList.remove("active-preset"));
+    const activeBtn = document.getElementById("btn-" + type);
+    if (activeBtn) activeBtn.classList.add("active-preset");
+
+    if (type === "internal") {
+      document.getElementById("gatewayIp").value = "10.10.10.1/24";
+      document.getElementById("descr").value = "Internal App Tier - Private VRF only";
+    } else if (type === "external") {
+      document.getElementById("gatewayIp").value = "172.16.20.1/24";
+      document.getElementById("scopePublic").checked = true;
+      document.getElementById("l3outSelect").value = "L3Out-WAN";
+      document.getElementById("descr").value = "Advertised to WAN via L3Out";
+    } else if (type === "shared") {
+      document.getElementById("gatewayIp").value = "192.168.50.1/24";
+      document.getElementById("scopePublic").checked = true;
+      document.getElementById("scopeShared").checked = true;
+      document.getElementById("descr").value = "Shared Service Subnet (Inter-VRF)";
+    } else if (type === "l2only") {
+      document.getElementById("gatewayIp").value = "10.99.99.254/24";
+      document.getElementById("ctrlNoGw").checked = true;
+      dpLearning = "disabled";
+      document.getElementById("dpDisabled").classList.add("active");
+      document.getElementById("dpEnabled").classList.remove("active");
+      document.getElementById("descr").value = "External Firewall owns GW; IP learning disabled";
+    }
+
+    if (diagrams[type]) {
+      document.getElementById("diagramContainer").innerHTML = diagrams[type].svg;
+      document.getElementById("diagramCaption").textContent = diagrams[type].caption;
+    }
+
+    updateJson();
+  }
+
+  function copyJson() {
+    const text = document.getElementById("jsonOutput").textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const btn = document.querySelector(".copy-btn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy JSON"), 1500);
+    });
+  }
+
+  // Initialize default view
+  applyPreset("internal");
+</script>
+
+<div class="zf-tail">
+<section id="comments" aria-labelledby="comments-h">
+<h2 id="comments-h">Comments</h2>
+<p>Use this thread for questions or corrections about the Bridge Domain subnet (fvSubnet) guide. Sign in with GitHub to comment. Comments are stored as GitHub Discussions in this site’s repository, one thread per page (mapped by pathname).</p>
+<div id="comments-mount"></div>
+<script>
+(function(){
+  var b=String.fromCharCode(99,111,108,101,115);
+  var repo='amoeoo-'+b+'/amoeoo-'+b+'.github.io';
+  var s=document.createElement('script');
+  s.src='https://giscus.app/client.js';
+  s.setAttribute('data-repo',repo);
+  s.setAttribute('data-repo-id','R_kgDOVM0-Fw');
+  s.setAttribute('data-category','Announcements');
+  s.setAttribute('data-category-id','DIC_kwDOVM0-F84DLoq4');
+  s.setAttribute('data-mapping','pathname');
+  s.setAttribute('data-strict','1');
+  s.setAttribute('data-reactions-enabled','1');
+  s.setAttribute('data-input-position','top');
+  s.setAttribute('data-theme','preferred_color_scheme');
+  s.setAttribute('data-lang','en');
+  s.setAttribute('data-loading','lazy');
+  s.crossOrigin='anonymous';
+  s.async=true;
+  var m=document.getElementById('comments-mount');
+  if(m) m.appendChild(s);
+})();
+</script>
+</section>
+<section id="versions">
+<h2>Versions</h2>
+<p>This is <strong>v1 · 30 Nov 2026, 7:28 PM AEDT</strong>. Snapshots are under <a href="/zfrontier/ScenariosACI/subnet/history/">history/</a>.</p>
+<ul>
+<li><b>v1 (current)</b> · 30 Nov 2026, 7:28 PM AEDT (Melbourne time) · first publication of the interactive Bridge Domain subnet (fvSubnet) guide: APIC Create Subnet dialog, four scenarios, diagrams, and REST payload. · <a href="/zfrontier/ScenariosACI/subnet/history/v1/">history/v1/</a></li>
+</ul>
+</section>
+<p class="meta">Page: <strong>Cisco ACI Bridge Domain Subnet (fvSubnet)</strong> · Version: <strong>v1 · 30 Nov 2026, 7:28 PM AEDT</strong></p>
+<p class="meta">Interactive lab reference. Nothing on this page was written to an APIC. Folder links end with <code>/</code>.</p>
+</div>
+
+<script>
+function ccFilter(q,t){q=(q||'').toLowerCase();t.querySelectorAll('tbody tr').forEach(function(r){r.style.display=r.textContent.toLowerCase().indexOf(q)>=0?'':'none';});}
+function ccSort(t,c){var tb=t.tBodies[0],rows=[].slice.call(tb.rows),ths=t.tHead.rows[0].cells;
+var dir=t.getAttribute('data-dir')==='asc'&&t.getAttribute('data-col')==String(c)?'desc':'asc';
+function key(r){var td=r.cells[c];if(!td)return '';var k=td.getAttribute('data-k');return (k!==null?k:td.textContent).trim().toLowerCase();}
+rows.sort(function(a,b){var x=key(a),y=key(b);var nx=parseFloat(x),ny=parseFloat(y);if(!isNaN(nx)&&!isNaN(ny)&&/^[-0-9.]+$/.test(x)&&/^[-0-9.]+$/.test(y)){x=nx;y=ny;}
+if(x<y)return dir==='asc'?-1:1;if(x>y)return dir==='asc'?1:-1;return 0;});
+rows.forEach(function(r){tb.appendChild(r)});t.setAttribute('data-dir',dir);t.setAttribute('data-col',c);
+for(var i=0;i<ths.length;i++){ths[i].textContent=ths[i].textContent.replace(/ [\u25B2\u25BC]$/,'');if(i===c)ths[i].textContent+=' '+(dir==='asc'?'\u25B2':'\u25BC');}}
+</script>
+
+<script>window.goatcounter={path:function(){return location.pathname.replace(/\/+$/,"")||"/"}}</script><script data-goatcounter="https://amoeoo-coles.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- icon-menu v1 -->
+<style id="im-style">
+nav.site.im{display:flex;flex-direction:column;align-items:stretch;width:100%;max-width:var(--site-content-max,1200px);box-sizing:border-box;padding:6px 0 8px;gap:6px;font:650 11.5px/1 system-ui,Arial,sans-serif}
+nav.site.im .im-main,nav.site.im .im-sub-pills{display:grid!important;width:100%;gap:4px;grid-template-columns:repeat(6,minmax(0,1fr));align-items:stretch}
+nav.site.im details.im-sub,nav.site.im .im-sub{display:flex;flex-direction:column;align-items:stretch;width:100%;box-sizing:border-box;gap:4px;margin:0;padding:6px 8px;border-left:3px solid var(--im-accent,var(--menu-on,#2563eb));background:color-mix(in srgb,var(--im-accent,#2563eb) 10%,transparent);border-radius:8px}
+nav.site.im a.mi{display:flex!important;align-items:center;gap:5px;box-sizing:border-box;width:100%;height:28px;min-height:28px;max-height:28px;min-width:0;padding:0 8px;border-radius:999px;border:1px solid color-mix(in srgb,var(--im-accent,#2563eb) 40%,var(--menu-pill-bd,#3a4456))!important;background:var(--menu-pill,#1b2330)!important;color:var(--menu-pill-fg,#d6e9ff)!important;text-decoration:none!important}
+nav.site.im a.mi:hover{background:color-mix(in srgb,var(--im-accent,#2563eb) 16%,var(--menu-hover,#26344a))!important}
+nav.site.im a.mi.on{background:var(--im-accent,#2563eb)!important;border-color:var(--im-accent,#2563eb)!important;color:var(--menu-on-fg,#fff)!important}
+nav.site.im a.mi .ic{display:inline-flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;border-radius:50%;background:color-mix(in srgb,var(--im-accent,#2563eb) 22%,transparent);font-size:11px;line-height:1}
+nav.site.im a.mi.on .ic{background:rgba(255,255,255,.22)}
+nav.site.im a.mi .im-l{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1;text-align:left}
+nav.site.im a.mi.sm{font-size:11px}
+nav.site.im a.sl,nav.site.im summary.sl{color:var(--link,#8ecbff)!important;font-size:12px;font-weight:700;text-decoration:none;padding:0 2px;display:flex;align-items:center;gap:6px;cursor:pointer;list-style:none}
+nav.site.im summary.sl::-webkit-details-marker{display:none}
+nav.site.im a.mi .im-n{display:inline-flex;align-items:center;justify-content:center;flex:none;margin-left:auto;min-width:14px;height:14px;padding:0 4px;border-radius:999px;font-size:9px;font-weight:700;line-height:1;background:color-mix(in srgb,var(--im-accent,#2563eb) 35%,#93c5fd);color:#0f172a}
+nav.site.im a.mi.on .im-n{background:#fff;color:#1d4ed8}
+nav.site.im a.mi .im-seq{display:inline-flex!important;align-items:center;justify-content:center;flex:none;min-width:16px;height:16px;padding:0 4px;border-radius:999px;font-size:10px!important;font-weight:800;line-height:1;background:#0f172a!important;color:#fff!important}
+html[data-theme="dark"] nav.site.im a.mi .im-seq{background:#f8fafc!important;color:#0f172a!important}
+nav.site.im a.mi.on .im-seq{background:#fff!important;color:var(--im-accent,#1d4ed8)!important}
+nav.site.im a.mi .im-dot{width:7px;height:7px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px color-mix(in srgb,var(--im-accent,#2563eb) 18%,transparent);flex:none}
+nav.site.im .im-stats{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font:600 11px/1.3 system-ui,Arial,sans-serif;color:var(--menu-fg,#94a3b8);padding:2px 2px 0;opacity:.9}
+nav.site.im .im-stats a{color:var(--link,#8ecbff);text-decoration:none}
+nav.site.im .im-stats .im-stat-n{font-variant-numeric:tabular-nums;font-weight:700}
+#tt-wrap{position:static!important;display:flex;flex-wrap:nowrap;gap:6px;align-items:center;justify-content:flex-end;width:100%;height:28px;flex:none}
+#sg-link,#tt-btn,#mm-link{height:28px;border-radius:999px;font-size:12px}
+#mm-link{width:28px;padding:0}
+@media (max-width:1099px){nav.site.im .im-main,nav.site.im .im-sub-pills{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:720px){
+  nav.site.im .im-main{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav.site.im .im-sub-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  nav.site.im summary.sl .im-toggle{display:inline}
+}
+@media (min-width:721px){
+  nav.site.im details.im-sub[open] .im-sub-pills,nav.site.im details.im-sub .im-sub-pills{display:grid!important}
+  nav.site.im summary.sl .im-toggle{display:none}
+}
+</style>
+<script id="im-script">(function(){
+var G=[["Home","/","🏠",[]],["About Me","/about-me/","👤",[]],["NETBOX","/tasks/netbox/","🗄️",[["NetBox ACI Tenants","/netbox-aci-tenants/","🗄️"],["Tenant Diagrams","/netbox-aci-tenants/diagrams/","📐"],["NB ACI Objects","/netbox-aci-objects/","🧱"],["NB HW Inventory","/netbox-hw-inventory/","🖥️"],["YAML Model","/netbox-yaml-model/","📄"],["AOAPIC Model","/netbox-yaml-model/aoapic/","🌐"],["NetBox History","/tasks/netbox/history/","🔀"]]],["PROVISIONING","/tasks/provisioning/","⚙️",[["Cursor_Tenant6","/ARR/provisioning/cursor-tenant6/","🚀"],["Pending Provisioning","/report17-aoapic-monitoring/pending-provisioning/","⏳"],["Universal Provisioning","/report17-aoapic-monitoring/universal-provisioning/","🧩"],["ACI Demo Guide Policy","/tasks/provisioning/aci-lab-guide-policy/","🚀"]]],["MONITORING","/tasks/monitoring/","📊",[["Report 17","/report17-aoapic-monitoring/","📊"],["Tenants Detail","/report17-aoapic-monitoring/tenants/","🏢"],["Object Drill-down","/report17-aoapic-monitoring/objects/","🔍"],["AOAPIC Faults","/tasks/monitoring/aoapic/","🌐"],["ARR Faults","/tasks/monitoring/arr/","🗄️"],["Group 1","/grafana-screenshots/","📈"],["Group 2","/grafana-screenshots-part2/","📉"]]],["TESTING","/tasks/testing/","🧪",[["nac-test Status","/aoapic-nac-test-status/","✅"],["AOAPIC defaults","/testing/aoapic-defaults/","📄"],["ARR defaults","/testing/arr-defaults/","🧪"],["Defaults compare","/testing/defaults-compare/","⚖️"]]],["ACI Policy","/aci-policy/","🧭",[["ACI Policy","/aci-policy/","🧭"],["Policy Universe","/aci-policy/policy-universe/","🌌"],["Tenants","/aci-policy/tenants/","🏢"],["Policy Tenant","/aci-policy/policy-tenant/","🧱"],["ACI Demo Guide Policy","/aci-policy/aci-lab-guide-policy/","📘"],["Demo Guide Diagrams","/aci-policy/aci-lab-guide-policy/diagrams/","🗺️"],["Fabric, Access, Inventory","/aci-policy/fabric-access-inventory/","🕸️"]]],["ACI Multi-Pod","/aci-multipod/","🔗",[["ACI Multi-Pod","/aci-multipod/","🔗"],["Overview","/aci-multipod/overview/","📘"],["Planning","/aci-multipod/planning/","📋"],["Design","/aci-multipod/design/","📐"],["Migration","/aci-multipod/migration/","↪️"],["Deployment","/aci-multipod/deployment/","🛠️"],["Operations","/aci-multipod/operations/","🩺"],["NaC YAML","/aci-multipod/yaml/","📄"]]],["ACI Azure VXLAN","/aci-azure-vxlan/","☁️",[["ACI Azure VXLAN","/aci-azure-vxlan/","☁️"],["Physical Rack","/aci-azure-vxlan/physical-rack/","🗄️"],["Logical Topology","/aci-azure-vxlan/logical/","🔀"],["Tenant Diagram","/aci-azure-vxlan/tenant-diagram/","🗺️"],["YAML Files","/aci-azure-vxlan/yaml/","📄"],["Deployment","/aci-azure-vxlan/deployment/","🛠️"]]],["Firewall Domain","/firewall-domain/","🛡️",[["Firewall Domain","/firewall-domain/","🛡️"],["Cisco FMT","/firewall-domain/cisco-fmt/","🔄"],["Palo Alto","/firewall-domain/palo-alto/","🟧"],["Other tools","/firewall-domain/other/","🧰"],["ASA build","/firewall-domain/asa-build/","📄"]]],["ACI Demo Guide","/aci-lab-guide/","🧪",[["ACI Demo Guide","/aci-lab-guide/","🧪"],["Introduction","/aci-lab-guide/introduction/","👋"],["ACI Basics","/aci-lab-guide/aci-basics/","📘"],["Access Policies","/aci-lab-guide/access-policies/","🔗"],["VMM Integration","/aci-lab-guide/vmm/","💻"],["Tenants","/aci-lab-guide/tenants/","🏢"],["Day 2 Operations","/aci-lab-guide/day2/","🩺"],["Endpoint Security Group","/aci-lab-guide/esg/","🛡️"],["ACI Segmentation","/aci-lab-guide/segmentation/","✂️"],["Nexus Dashboard","/aci-lab-guide/nexus-dashboard/","🟩"],["Orchestrator","/aci-lab-guide/orchestrator/","🌐"],["Insights","/aci-lab-guide/insights/","💡"],["Conclusion","/aci-lab-guide/conclusion/","✅"],["References","/aci-lab-guide/references/","📚"]]],["Demo AI Pod","/demo-ai-pod/","🤖",[["Demo AI Pod","/demo-ai-pod/","🤖"],["Learning Objectives","/demo-ai-pod/learning-objectives/","🎯"],["Get Started","/demo-ai-pod/get-started/","🚀"],["Network Diagram","/demo-ai-pod/network-diagram/","🗺️"],["Task 1: Environment","/demo-ai-pod/task-1/","🖥️"],["Task 2: RAG","/demo-ai-pod/task-2/","📚"],["Task 3: vLLM","/demo-ai-pod/task-3/","⚡"],["Task 4: Vision","/demo-ai-pod/task-4/","👁️"],["Task 5: Explore Further","/demo-ai-pod/task-5/","🔬"],["What We Have Shown","/demo-ai-pod/wrap-up/","✅"],["About Cisco AI PODs","/demo-ai-pod/addendum/","ℹ️"],["Training & Fine-Tuning","/demo-ai-pod/training-fine-tuning/","📘"],["VXLAN EVPN","/demo-ai-pod/vxlan-evpn/","🔷"]]],["Intersight Demo","/intersight-demo/","🔭",[["Intersight Demo","/intersight-demo/","🔭"],["Get Started","/intersight-demo/get-started/","🚀"],["Power & Energy","/intersight-demo/power-energy/","⚡"],["Servers, FIs & Chassis","/intersight-demo/operate/","🗄️"],["Server & GPU Inventory","/intersight-demo/gpu-inventory/","🎮"],["Intersight in AI POD Design","/intersight-demo/ai-pod-design/","📘"],["What We Have Shown","/intersight-demo/wrap-up/","✅"],["Cheat Sheet","/intersight-demo/cheat-sheet/","📋"],["Reports","/intersight-demo/reports/","📑"]]],["ITIL","/tasks/itil/","📋",[["AOAPIC ITIL","/itil/aoapic/","🌐"],["ARR ITIL","/itil/arr/","🧪"],["Site Wiki","/itil/wiki/","📖"]]],["RoadMap","/roadmap/","🗺️",[["RoadMap","/roadmap/","🗺️"],["MindMap","/mindmap/","🧠"],["ရှေ့သို့ချီ","/roadmap/forward/","⏩"],["Time Map 2026–2030","/roadmap/forward/time-map/","🗓️"],["BridgeWhy","/roadmap/bridgewhy/","📚"]]],["Virtual DC","/virtual-dc/","🏢",[["Data center","/virtual-dc/","🏢"],["Design report","/virtual-dc/report.html","📘"],["Capacity planning","/virtual-dc/capacity.html","📊"]]],["ARR-LargeTopology","/ARR-LargeTopology/","🗺️",[["Overview","/ARR-LargeTopology/","🗺️"],["Nodes","/ARR-LargeTopology/nodes.html","🖥️"],["Serials","/ARR-LargeTopology/serials.html","🔢"],["Mgmt IPs","/ARR-LargeTopology/mgmt-ips.html","🌐"],["Links","/ARR-LargeTopology/links.html","🔗"],["Tenants","/ARR-LargeTopology/tenants.html","🏢"],["VRFs","/ARR-LargeTopology/vrfs.html","🧭"],["BDs","/ARR-LargeTopology/bds.html","🌉"],["Subnets","/ARR-LargeTopology/subnets.html","🔢"],["EPGs","/ARR-LargeTopology/epgs.html","🎯"],["Leaf VNIs","/ARR-LargeTopology/vni.html","💠"],["VXLAN","/ARR-LargeTopology/vxlan/","🧵"],["VNI compare","/ARR-LargeTopology/vni-compare/","🔷"],["Access policies","/ARR-LargeTopology/access-policies/","🧱"],["BD GIPo & FTAG","/ARR-LargeTopology/bd-gipo-ftag/","📡"],["IAC files","/ARR-LargeTopology/iac-files/","📦"],["ARR-netbox","/ARR-LargeTopology/arr-netbox/","🗄️"],["Hardware monitor","/ARR-LargeTopology/hw-monitor/","📟"],["Site map","/ARR-LargeTopology/site-map/","🌳"],["Provisioning","/ARR-LargeTopology/provisioning/","🚀"],["Test explain","/ARR-LargeTopology/test-explain/","🧪"],["GitLab","/ARR-LargeTopology/gitlab/","🦊"],["GitLab Runner","/ARR-LargeTopology/gitlab-runner/","🏃"]]],["Terragrunt","/terragrunt/","🧰",[["Terragrunt","/terragrunt/","🧰"]]],["zFrontier","/zfrontier/","🌠",[["zFrontier","/zfrontier/","🌠"],["Southwest Chief","/zfrontier/southwest-chief/","🚂"],["Southwest Chief tracker","/zfrontier/southwest-chief/tracker/","📡"],["Southwest Chief stations","/zfrontier/southwest-chief/stations/","🚉"],["Farzad","/zfrontier/farzad/","📺"],["SpaceX vs Tesla shares","/zfrontier/shares/","📈"],["Optimus","/zfrontier/optimus/","🤖"],["Gigafactory","/zfrontier/gigafactory/","🏭"],["FSD versions","/zfrontier/fsd-versions/","🛣️"],["Liquid cooling","/zfrontier/liquid-cooling/","💧"],["SpaceX Tracking","/zfrontier/spacex/","🚀"],["CyberCab","/zfrontier/cybercab/","🚕"],["AI FineTune Pod","/zfrontier/ai-finetune-pod/","🎛️"],["MCP Servers","/zfrontier/mcp-servers/","🔌"],["NaC CLI","/zfrontier/nac-cli/","🧰"],["GPU Workflow","/zfrontier/3gpu-ai-workflow/","🧮"],["MWMESH","/zfrontier/mwmesh/","📡"],["Notebooks","/zfrontier/notebooks/","📓"],["RAG documents","/zfrontier/rag-documents/","📚"],["Foundation-Sec-8B","/zfrontier/foundation-sec-8b/","🛡️"],["Terafab","/zfrontier/terafab/","💠"],["3DiffsVXLAN","/zfrontier/3diffsvxlan/","🔀"],["ARR-LargePod","/zfrontier/arr-largepod/","🏗️"],["Nvidia A100 & H100","/zfrontier/Nvidia-A100-H100/","🟩"],["AgenticAI","/zfrontier/agenticai/","🧠"],["MS-02 GPU Monitoring","/zfrontier/MS-02-GPU-Monitoring/","📟"],["MBPro","/zfrontier/MBPro/","💻"],["Observability catalogues","/zfrontier/observability-catalogues/","🔭"]]],["Visitors","/visitors/","👥",[["Visitors","/visitors/","👥"],["Status","/status/","🚦"],["Trends","/visitors/trends/","📈"],["Countries","/visitors/countries/","🌍"],["Git Tracking","/visitors/git-tracking/","🔀"]]],["ACI GUI Forms","/ACI-GUI-Forms/","📝",[["ACI GUI Forms","/ACI-GUI-Forms/","📝"],["GUI Map","/aci-gui-forms/WIP/gui-map/","🗺️"],["APG Access Policy Group","/ACI-GUI-Forms/apg/","🧩"],["Spine Access Policy Group","/ACI-GUI-Forms/spine-apg/","🛰️"]]],["ACI GUI","/aci-gui/","🖥️",[["Create Pod Policy Group","/aci-gui/create-pod-policy-group/","🧬"],["Create Bridge Domain (step 3)","/aci-gui/create-bridge-domain-step3/","🌉"],["Create Subnet","/aci-gui/create-subnet/","🔢"],["Create Application Profile","/aci-gui/create-application-profile/","🧩"],["Create Management EPG","/aci-gui/create-management-epg/","🛠️"],["Static Node Management Addresses","/aci-gui/static-node-management-addresses/","📍"],["Create Fabric Policies","/aci-gui/create-fabric-policies/","🧵"],["Create Access Policies","/aci-gui/create-access-policies/","🔐"],["Create VLAN Pool","/aci-gui/create-vlan-pool/","🏷️"],["Create Physical Domain","/aci-gui/create-physical-domain/","🏛️"],["Create Access Interface Policy Group","/aci-gui/create-access-interface-policy-group/","🔌"],["Create PC Interface Policy Group","/aci-gui/create-pc-interface-policy-group/","🔀"],["Note on Interface Policies","/aci-gui/interface-policies/","📘"],["Interface Wizard for vPC","/aci-gui/interface-wizard-vpc/","🪄"],["Create VMM Domain","/aci-gui/create-vmm-domain/","💻"],["vCenter Networking","/aci-gui/vcenter-networking/","🖥️"],["Create Tenant","/aci-gui/create-tenant/","🏢"],["Create L3Out","/aci-gui/create-l3out/","🌐"],["L3Out Contracts","/aci-gui/l3out-contracts/","📜"],["Create Bridge Domain","/aci-gui/create-bridge-domain/","🌉"],["Bridge Domain","/aci-gui/bridge-domain/","🌉"],["Mgmt Bridge Domain","/aci-gui/mgmt-bridge-domain/","🔧"],["DHCP Relay","/aci-gui/dhcp-relay/","📡"],["Management Application Profile","/aci-gui/management-application-profile/","📦"],["Application Profile (web + app)","/aci-gui/application-profile/","🧩"],["Create VRF","/aci-gui/create-vrf/","🧭"],["Create Endpoint Group","/aci-gui/create-endpoint-group/","🎯"],["Contracts Between Tenants","/aci-gui/contracts-between-tenants/","🤝"],["Create Filter","/aci-gui/create-filter/","🧹"],["Create Contract","/aci-gui/create-contract/","📃"],["Create Management Contracts","/aci-gui/create-management-contracts/","📑"],["Mgmt PortGroup to VM","/aci-gui/mgmt-portgroup-to-vm/","🧷"],["Pod Policy Group","/aci-gui/pod-policy-group/","🕒"]]]];
+var MM_EXTRA=[["IaC flow","/iac/form/","🔄",[["Form","/iac/form/","📝"],["NetBox","/iac/netbox/","🗄️"],["Super Portal Front End","/iac/super-portal/","🖥️"],["Pipeline","/iac/pipeline/","⚙️"],["Approval","/iac/approval/","✅"],["Dev and Prod","/iac/dev-prod/","🚀"]]],["Environments","/iac/aci/","🌐",[["ACI","/iac/aci/","🔌"],["SDA","/iac/sda/","📡"],["SD-WAN","/iac/sdwan/","🌍"],["VXLAN EVPN","/iac/vxlan-evpn/","🔀"],["Nexus Dashboard","/iac/nexus-dashboard/","📊"],["Meraki","/iac/meraki/","📡"],["Load Balancer","/iac/loadbalancer/","🟦"],["Firewall","/iac/firewall/","🛡️"]]]];
+var IM_UPDATED=["/","/netbox-aci-objects/","/netbox-aci-tenants/","/netbox-aci-tenants/diagrams/","/netbox-aci-tenants/diagrams/aci-p01-tenant/","/netbox-aci-tenants/diagrams/cursor-tenant1/","/netbox-aci-tenants/diagrams/cursor-tenant2/","/netbox-aci-tenants/diagrams/cursor-tenant3/","/netbox-aci-tenants/diagrams/cursor-tenant5/","/netbox-aci-tenants/diagrams/cursor-tenant6/","/netbox-aci-tenants/diagrams/msite-p01-tenant/","/netbox-hw-inventory/","/netbox-yaml-model/","/netbox-yaml-model/aci-p01-tenant/","/netbox-yaml-model/cursor-tenant1/","/netbox-yaml-model/cursor-tenant2/","/netbox-yaml-model/cursor-tenant3/","/netbox-yaml-model/cursor-tenant5/","/netbox-yaml-model/cursor-tenant6/","/netbox-yaml-model/msite-p01-tenant/","/report17-aoapic-monitoring/","/report17-aoapic-monitoring/objects/","/report17-aoapic-monitoring/objects/access_port_pgs/","/report17-aoapic-monitoring/objects/aeps/","/report17-aoapic-monitoring/objects/app_profiles/","/report17-aoapic-monitoring/objects/audit_24h/","/report17-aoapic-monitoring/objects/audit_7d/","/report17-aoapic-monitoring/objects/bd_subnets/","/report17-aoapic-monitoring/objects/bds/","/report17-aoapic-monitoring/objects/bundle_pgs/","/report17-aoapic-monitoring/objects/contracts/","/report17-aoapic-monitoring/objects/endpoints/","/report17-aoapic-monitoring/objects/epg_subnets/","/report17-aoapic-monitoring/objects/epgs/","/report17-aoapic-monitoring/objects/events_24h/","/report17-aoapic-monitoring/objects/faults/","/report17-aoapic-monitoring/objects/filters/","/report17-aoapic-monitoring/objects/interfaces/","/report17-aoapic-monitoring/objects/interfaces_up/","/report17-aoapic-monitoring/objects/l3_domains/","/report17-aoapic-monitoring/objects/l3outs/","/report17-aoapic-monitoring/objects/nodes/","/report17-aoapic-monitoring/objects/phys_domains/","/report17-aoapic-monitoring/objects/port_channels/","/report17-aoapic-monitoring/objects/static_paths/","/report17-aoapic-monitoring/objects/tenants/","/report17-aoapic-monitoring/objects/vlan_pools/","/report17-aoapic-monitoring/objects/vmm_domains/","/report17-aoapic-monitoring/objects/vpcs/","/report17-aoapic-monitoring/objects/vrfs/","/report17-aoapic-monitoring/pending-provisioning/","/report17-aoapic-monitoring/tenants/","/report17-aoapic-monitoring/universal-provisioning/","/report17-aoapic-monitoring/universal-provisioning/rma/","/roadmap/","/roadmap/america-driving/","/roadmap/america-driving/car-hire-boise-las-vegas/","/roadmap/america-driving/car-hire-las-vegas-phoenix/","/roadmap/america-driving/car-hire-san-jose-boise/","/roadmap/america-driving/las-vegas-to-boca-chica/","/roadmap/america-driving/leg-1-sfo-boise/","/roadmap/america-driving/leg-2-boise-las-vegas/","/roadmap/america-driving/leg-3-las-vegas-tucson-via-phoenix/","/roadmap/america-driving/leg-4-tucson-los-angeles/","/roadmap/bridgewhy/","/roadmap/bridgewhy/america-driving/","/roadmap/bridgewhy/bgp-mpls-enterprise-network-design/","/roadmap/bridgewhy/campus-network-design/","/roadmap/bridgewhy/ccna/","/roadmap/bridgewhy/cisco-aci/","/roadmap/bridgewhy/cisco-aci/lesson-01/","/roadmap/bridgewhy/cisco-aci/lesson-02/","/roadmap/bridgewhy/cisco-aci/lesson-03/","/roadmap/bridgewhy/cisco-aci/lesson-04/","/roadmap/bridgewhy/cisco-aci/lesson-05/","/roadmap/bridgewhy/cisco-aci/lesson-06/","/roadmap/bridgewhy/cisco-aci/lesson-07/","/roadmap/bridgewhy/cisco-aci/lesson-08/","/roadmap/bridgewhy/cisco-aci/lesson-09/","/roadmap/bridgewhy/cisco-aci/lesson-10/","/roadmap/bridgewhy/cisco-aci/lesson-11/","/roadmap/bridgewhy/cisco-aci/lesson-12/","/roadmap/bridgewhy/cisco-ise/","/roadmap/bridgewhy/cisco-sd-access/","/roadmap/bridgewhy/cisco-sd-wan/","/roadmap/bridgewhy/data-center-vxlan-bgp-evpn/","/roadmap/bridgewhy/enterprise-quality-of-service/","/roadmap/bridgewhy/git-for-network-engineers/","/roadmap/bridgewhy/introduction/","/roadmap/bridgewhy/ipv6-fundamentals/","/roadmap/bridgewhy/is-is-routing-protocol/","/roadmap/bridgewhy/linux-operating-system/","/roadmap/bridgewhy/llms-from-scratch/","/roadmap/bridgewhy/machine-learning-fundamentals/","/roadmap/bridgewhy/network-automation/","/roadmap/bridgewhy/network-security-fundamentals/","/roadmap/bridgewhy/ospf-deep-dive/","/roadmap/bridgewhy/switching-fundamentals/","/roadmap/bridgewhy/tcp-protocol-deep-dive/","/roadmap/bridgewhy/wireless-fundamentals-wlc-9800/","/roadmap/bridgewhy/wireshark-packet-analysis/","/visitors/","/visitors/countries/","/zfrontier/","/zfrontier/3diffsvxlan/","/zfrontier/3gpu-ai-workflow/","/zfrontier/3gpu-ai-workflow/check/","/zfrontier/3gpu-ai-workflow/checklist/","/zfrontier/3gpu-ai-workflow/ms-02-ultra/","/zfrontier/MBPro/","/zfrontier/MS-02-GPU-Monitoring/","/zfrontier/Nvidia-A100-H100/","/zfrontier/agenticai/","/zfrontier/ai-finetune-pod/","/zfrontier/ai-finetune-pod/checklist/","/zfrontier/ai-finetune-pod/plan/","/zfrontier/ai-finetune-pod/showcase/","/zfrontier/arr-largepod/","/zfrontier/ces-2027/","/zfrontier/ces-2027/03-jan/","/zfrontier/ces-2027/03-jan/autonomous-drones/","/zfrontier/ces-2027/03-jan/frontier-tech/","/zfrontier/ces-2027/03-jan/physical-ai/","/zfrontier/ces-2027/03-jan/robots/","/zfrontier/ces-2027/04-jan/","/zfrontier/ces-2027/04-jan/autonomous-drones/","/zfrontier/ces-2027/04-jan/frontier-tech/","/zfrontier/ces-2027/04-jan/physical-ai/","/zfrontier/ces-2027/04-jan/robots/","/zfrontier/ces-2027/05-jan/","/zfrontier/ces-2027/05-jan/autonomous-drones/","/zfrontier/ces-2027/05-jan/frontier-tech/","/zfrontier/ces-2027/05-jan/physical-ai/","/zfrontier/ces-2027/05-jan/robots/","/zfrontier/ces-2027/06-jan/","/zfrontier/ces-2027/06-jan/autonomous-drones/","/zfrontier/ces-2027/06-jan/frontier-tech/","/zfrontier/ces-2027/06-jan/physical-ai/","/zfrontier/ces-2027/06-jan/robots/","/zfrontier/ces-2027/07-jan/","/zfrontier/ces-2027/07-jan/autonomous-drones/","/zfrontier/ces-2027/07-jan/frontier-tech/","/zfrontier/ces-2027/07-jan/physical-ai/","/zfrontier/ces-2027/07-jan/robots/","/zfrontier/ces-2027/08-jan/","/zfrontier/ces-2027/08-jan/autonomous-drones/","/zfrontier/ces-2027/08-jan/frontier-tech/","/zfrontier/ces-2027/08-jan/physical-ai/","/zfrontier/ces-2027/08-jan/robots/","/zfrontier/cybercab/","/zfrontier/cybercab/city-info/","/zfrontier/cybercab/production/","/zfrontier/cybercab/taxi-fleet/","/zfrontier/farzad/","/zfrontier/foundation-sec-8b/","/zfrontier/fsd-versions/","/zfrontier/gigafactory/","/zfrontier/liquid-cooling/","/zfrontier/mcp-servers/","/zfrontier/mcp-servers/aci/","/zfrontier/mcp-servers/dna/","/zfrontier/mcp-servers/nexus-dashboard/","/zfrontier/meraki/","/zfrontier/meraki/alerts/","/zfrontier/meraki/devices/","/zfrontier/meraki/firmware/","/zfrontier/meraki/licensing/","/zfrontier/meraki/networks/","/zfrontier/mwmesh/","/zfrontier/mwmesh/australia-plan/","/zfrontier/nac-cli/","/zfrontier/nac-cli/apply/","/zfrontier/nac-cli/destroy/","/zfrontier/nac-cli/init/","/zfrontier/nac-cli/integration/","/zfrontier/nac-cli/plan/","/zfrontier/nac-cli/setup/","/zfrontier/nac-cli/test/","/zfrontier/nac-cli/validate/","/zfrontier/notebooks/","/zfrontier/notebooks/advanced-agentic-ai/","/zfrontier/notebooks/cisco-fdtn-model/","/zfrontier/notebooks/f1-qualifying-prediction/","/zfrontier/notebooks/simple-agentic-ai/","/zfrontier/optimus/","/zfrontier/rag-documents/","/zfrontier/shares/","/zfrontier/southwest-chief/","/zfrontier/southwest-chief/stations/","/zfrontier/southwest-chief/stations/abq/","/zfrontier/southwest-chief/stations/bar/","/zfrontier/southwest-chief/stations/chi/","/zfrontier/southwest-chief/stations/ddg/","/zfrontier/southwest-chief/stations/flg/","/zfrontier/southwest-chief/stations/fmd/","/zfrontier/southwest-chief/stations/ful/","/zfrontier/southwest-chief/stations/gbb/","/zfrontier/southwest-chief/stations/gck/","/zfrontier/southwest-chief/stations/glp/","/zfrontier/southwest-chief/stations/hut/","/zfrontier/southwest-chief/stations/kcy/","/zfrontier/southwest-chief/stations/kng/","/zfrontier/southwest-chief/stations/laj/","/zfrontier/southwest-chief/stations/lap/","/zfrontier/southwest-chief/stations/lax/","/zfrontier/southwest-chief/stations/lmr/","/zfrontier/southwest-chief/stations/lmy/","/zfrontier/southwest-chief/stations/lrc/","/zfrontier/southwest-chief/stations/lsv/","/zfrontier/southwest-chief/stations/mdt/","/zfrontier/southwest-chief/stations/ndl/","/zfrontier/southwest-chief/stations/new/","/zfrontier/southwest-chief/stations/npv/","/zfrontier/southwest-chief/stations/pct/","/zfrontier/southwest-chief/stations/rat/","/zfrontier/southwest-chief/stations/riv/","/zfrontier/southwest-chief/stations/snb/","/zfrontier/southwest-chief/stations/top/","/zfrontier/southwest-chief/stations/tri/","/zfrontier/southwest-chief/stations/vrv/","/zfrontier/southwest-chief/stations/wlo/","/zfrontier/southwest-chief/tracker/","/zfrontier/spacex/","/zfrontier/spacex/boosters/","/zfrontier/spacex/boosters/previous/","/zfrontier/spacex/control-center/","/zfrontier/spacex/launch-monitoring/","/zfrontier/spacex/launch-preparation/","/zfrontier/spacex/launch-sequence/","/zfrontier/spacex/raptor/","/zfrontier/spacex/ships/","/zfrontier/spacex/sites/","/zfrontier/terafab/"];
+var IM_ACCENT={"/":"#64748b","/tasks/netbox/":"#2563eb","/tasks/provisioning/":"#0d9488","/tasks/monitoring/":"#0891b2","/tasks/testing/":"#d97706","/aci-policy/":"#16a34a","/aci-multipod/":"#15803d","/aci-azure-vxlan/":"#059669","/firewall-domain/":"#dc2626","/aci-lab-guide/":"#22c55e","/demo-ai-pod/":"#7c3aed","/intersight-demo/":"#0284c7","/tasks/itil/":"#4f46e5","/roadmap/":"#ea580c","/virtual-dc/":"#0f766e","/ARR-LargeTopology/":"#0e7490","/terragrunt/":"#a16207","/zfrontier/":"#7c3aed","/visitors/":"#059669","/ACI-GUI-Forms/":"#16a34a","/aci-gui/":"#15803d"};
+function mmSlug(s){return String(s||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'')||'node'}
+function normPath(s){return String(s||'').split('?')[0].replace(/\/index\.html$/i,'').replace(/\/+$/,'')||'/'}
+function accentOf(href){var h=String(href||'');return IM_ACCENT[h]||IM_ACCENT[h.replace(/\/?$/,'/')]||IM_ACCENT[normPath(h)+'/']||'#2563eb'}
+function pathUpdated(href){
+  var h=normPath(href), list=IM_UPDATED||[];
+  if(h==='/') return list.indexOf('/')>=0;
+  for(var i=0;i<list.length;i++){
+    var u=normPath(list[i]);
+    if(u===h||u.indexOf(h+'/')===0) return true;
+  }
+  return false;
+}
+function setMindmapLink(){
+  var a=document.getElementById('mm-link'); if(!a) return;
+  var path=location.pathname.replace(/index\.html$/,'');
+  if(path==='/mindmap'||path==='/mindmap/'||path.indexOf('/mindmap/')===0){a.href='/mindmap/';return;}
+  var groups=G.concat(MM_EXTRA), best=null, bl=0;
+  groups.forEach(function(g){
+    var items=[[g[0],g[1],null]].concat((g[3]||[]).map(function(e){return [e[0],e[1],g[0]];}));
+    items.forEach(function(it){
+      var u=it[1];
+      if(u==='/'?path==='/':path.indexOf(u)===0){ if(u.length>bl){ bl=u.length; best=it; } }
+    });
+  });
+  if(!best||best[1]==='/'||best[0]==='Home'){ a.href='/mindmap/'; return; }
+  a.href='/mindmap/#'+(best[2]?mmSlug(best[2])+'/'+mmSlug(best[0]):mmSlug(best[0]));
+}
+function mk(e,on,cls,n,seq,accent){
+  var a=document.createElement('a');
+  a.className=cls+(on?' on':'');
+  a.href=e[1];
+  a.title=(seq?String(seq)+'. ':'')+e[0]+(pathUpdated(e[1])?' (updated in the last 7 days)':'');
+  a.style.setProperty('--im-accent', accent||accentOf(e[1]));
+  if(seq){var sq=document.createElement('span');sq.className='im-seq';sq.textContent=String(seq);a.appendChild(sq)}
+  var ic=document.createElement('span');ic.className='ic tt-keep';ic.textContent=e[2];a.appendChild(ic);
+  var lb=document.createElement('span');lb.className='im-l';lb.textContent=e[0];a.appendChild(lb);
+  if(pathUpdated(e[1])){var dot=document.createElement('span');dot.className='im-dot';dot.title='Updated in the last 7 days';dot.setAttribute('aria-label','Updated in the last 7 days');a.appendChild(dot)}
+  if(n){var b=document.createElement('span');b.className='im-n';b.textContent=String(n);a.appendChild(b)}
+  return a;
+}
+function placeWrap(nav){var w=document.getElementById('tt-wrap');if(w&&nav&&(w.parentNode!==nav||nav.firstChild!==w))nav.insertBefore(w,nav.firstChild)}
+function statsRow(){
+  var d=document.createElement('div');d.className='im-stats';
+  d.innerHTML='<a href="/visitors/">Visitors <span class="im-stat-n im-stat-vis">\u2026</span></a><span>\u00b7</span><a href="/visitors/countries/">Countries <span class="im-stat-n im-stat-cc">\u2026</span></a><span>\u00b7</span><span>Updated <span class="im-stat-n im-stat-asof">\u2026</span></span>';
+  return d;
+}
+function run(){var navs=document.querySelectorAll('nav.site');if(!navs.length)return;
+var path=location.pathname.replace(/index\.html$/,'');var gi=-1,si=-1,bl=0;
+G.forEach(function(g,i){var c=[];g[3].forEach(function(e,k){c.push([e[1],k])});c.push([g[1],-1]);c.forEach(function(x){var u=x[0];if(u==='/'?path==='/':path.indexOf(u)===0){if(u.length>bl){bl=u.length;gi=i;si=x[1]}}})});
+navs.forEach(function(n){if(n.classList.contains('im'))return;var keep=document.getElementById('tt-wrap');if(keep&&keep.parentNode===n)n.removeChild(keep);n.classList.add('im');n.innerHTML='';
+var r1=document.createElement('div');r1.className='im-main';G.forEach(function(g,i){r1.appendChild(mk(g,i===gi,'mi',g[3].length,0,accentOf(g[1])))});n.appendChild(r1);placeWrap(n);
+if(gi>=0&&G[gi][3].length){var onlySame=G[gi][3].length===1&&G[gi][3][0][1]===G[gi][1];if(!onlySame){
+var acc=accentOf(G[gi][1]);
+var r2=document.createElement('details');r2.className='im-sub';r2.style.setProperty('--im-accent',acc);
+if(window.matchMedia&&window.matchMedia('(min-width:721px)').matches) r2.open=true;
+var t=document.createElement('summary');t.className='sl';
+t.innerHTML='<span>'+G[gi][0]+' tasks \u203A</span><span class="im-toggle"> (tap to expand)</span>';
+r2.appendChild(t);
+t.addEventListener('click',function(ev){if(window.matchMedia&&window.matchMedia('(min-width:721px)').matches){ev.preventDefault();location.href=G[gi][1];}});
+var pills=document.createElement('div');pills.className='im-sub-pills';G[gi][3].forEach(function(e,k){pills.appendChild(mk(e,k===si,'mi sm',0,k+1,acc))});r2.appendChild(pills);n.appendChild(r2)}}
+n.appendChild(statsRow());});}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){run();setMindmapLink();});else {run();setMindmapLink();}
+})();</script>
+<!-- isp-asn v1 -->
+<script id="isp-asn">(function(){
+try{if(sessionStorage.getItem('ispAsnSent'))return}catch(e){}
+function asnOf(v){var s=String(v||'').toUpperCase().replace(/^AS/,'');return /^\d+$/.test(s)?'AS'+s:''}
+function pick(d){
+  if(!d||typeof d!=='object')return null;
+  var cc=String(d.country_code||d.countryCode||'').toUpperCase();
+  if(!/^[A-Z]{2}$/.test(cc)) cc='XX';
+  var asn='',org='';
+  if(d.connection&&typeof d.connection==='object'){
+    asn=d.connection.asn;org=d.connection.org||d.connection.isp||'';
+  }
+  asn=asnOf(asn||d.asn||d.as);
+  if(!asn)return null;
+  org=String(org||d.organization_name||d.organization||d.org||d.isp||d.asn_organization||'').replace(/^AS\d+\s*/i,'').trim()||asn;
+  return {cc:cc,asn:asn,org:org.slice(0,120)};
+}
+function get(url){return fetch(url,{credentials:'omit',cache:'no-store',mode:'cors'}).then(function(r){return r.ok?r.json():Promise.reject()})}
+function send(x){
+  function go(){
+    try{
+      if(!window.goatcounter||typeof window.goatcounter.count!=='function')return false;
+      window.goatcounter.count({path:'isp/'+x.cc+'/'+x.asn,title:x.org,event:true});
+      try{sessionStorage.setItem('ispAsnSent','1')}catch(e){}
+      return true;
+    }catch(e){return true}
+  }
+  if(go())return;
+  var n=0,t=setInterval(function(){if(go()||++n>40)clearInterval(t)},250);
+}
+get('https://get.geojs.io/v1/ip/geo.json').then(pick).catch(function(){return null}).then(function(x){
+  if(x)return x;
+  return get('https://ipwho.is/').then(pick);
+}).then(function(x){if(x)send(x)}).catch(function(){});
+})();</script>
+<!-- uv-badge v2 -->
+<style id="uv-badge-style">
+.uv-pop{position:relative;display:inline-block;vertical-align:middle}
+.uv-pop .uv-card{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:80;min-width:228px;padding:10px 12px;border-radius:10px;background:var(--card,#0f172a);color:var(--ink,#e2e8f0);border:1px solid var(--line,#334155);box-shadow:0 10px 28px rgba(0,0,0,.28);font:12px/1.4 system-ui,Arial,sans-serif;text-align:left;white-space:normal}
+.uv-pop.open .uv-card{display:block}
+.uv-card svg{display:block;width:204px;height:44px;margin:6px 0 8px}
+.uv-card .uv-k{font-weight:700;margin:0 0 2px}
+.uv-card .uv-m{color:var(--muted,#94a3b8);font-size:11px}
+.uv-card a{color:var(--link,#8ecbff)}
+</style>
+<script id="uv-badge">(function(){
+function norm(s){return String(s||'').split('?')[0].replace(/\/index\.html$/i,'').replace(/\/+$/,'')||'/'}
+function tzParts(iso){
+  var pt=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',hour12:false,hourCycle:'h23',timeZoneName:'short',day:'2-digit',month:'short'}).formatToParts(new Date(iso));
+  var g=function(t){return (pt.find(function(x){return x.type===t})||{}).value||''};
+  var tz=(g('timeZoneName')||'AEDT').replace('GMT+11','AEDT').replace('GMT+10','AEST');
+  return {hh:g('hour'),mm:g('minute'),tz:tz,day:g('day'),mon:g('month')};
+}
+function last30(daysMap){
+  var out=[], now=new Date();
+  var fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'});
+  for(var i=29;i>=0;i--){
+    var d=new Date(now.getTime()-i*86400000);
+    var key=fmt.format(d);
+    out.push({day:key,count:+((daysMap||{})[key]||0)});
+  }
+  return out;
+}
+function spark(series){
+  var w=204,h=44,p=2;
+  var max=Math.max.apply(null,series.map(function(x){return x.count}).concat([1]));
+  var n=series.length||1;
+  var pts=series.map(function(x,i){
+    var X=p+(i*(w-2*p)/Math.max(1,n-1));
+    var Y=h-p-((x.count/max)*(h-2*p));
+    return X.toFixed(1)+','+Y.toFixed(1);
+  }).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline fill="none" stroke="#22c55e" stroke-width="2" points="'+pts+'"/></svg>';
+}
+function fillStats(d){
+  var total=(d.total&& (d.total.total||d.total.total_utc))||0;
+  var cc=(d.countries||[]).length;
+  var asof=d.as_of_aedt||'';
+  document.querySelectorAll('.im-stat-vis').forEach(function(e){e.textContent=total||'0'});
+  document.querySelectorAll('.im-stat-cc').forEach(function(e){e.textContent=cc||'0'});
+  document.querySelectorAll('.im-stat-asof').forEach(function(e){e.textContent=asof||'n/a'});
+}
+function attachPopover(d, count, series){
+  document.querySelectorAll('.uv').forEach(function(uv){
+    if(uv.closest('.uv-pop')) return;
+    var wrap=document.createElement('span');wrap.className='uv-pop';
+    uv.parentNode.insertBefore(wrap,uv);wrap.appendChild(uv);
+    var card=document.createElement('div');card.className='uv-card';card.setAttribute('role','dialog');
+    var last=series.length?series[series.length-1].count:0;
+    card.innerHTML='<p class="uv-k">This page: '+count+' unique visitors</p>'+spark(series)+'<p class="uv-m">Last 30 days (this page). Today so far: '+last+'.</p><p><a href="/visitors/">Full visitor stats \u203A</a></p>';
+    wrap.appendChild(card);
+    function tog(ev){ev.preventDefault();ev.stopPropagation();document.querySelectorAll('.uv-pop.open').forEach(function(x){if(x!==wrap)x.classList.remove('open')});wrap.classList.toggle('open')}
+    uv.addEventListener('click',tog);
+    uv.style.cursor='pointer';
+    uv.title='Click for a 30-day sparkline';
+  });
+  document.addEventListener('click',function(){document.querySelectorAll('.uv-pop.open').forEach(function(x){x.classList.remove('open')})});
+}
+function apply(d){
+  var p=norm(location.pathname);
+  var page=(d.pages||[]).filter(function(x){return norm(x.path)===p});
+  var c=page.reduce(function(a,x){return a+(+x.count||0)},0);
+  var days={};
+  page.forEach(function(x){var m=x.days||{};Object.keys(m).forEach(function(k){days[k]=(days[k]||0)+(+m[k]||0)})});
+  document.querySelectorAll('.uvc').forEach(function(e){e.textContent=c});
+  document.querySelectorAll('.uvt').forEach(function(e){
+    if(d.updated_utc){var t=tzParts(d.updated_utc);e.textContent=' (data as of '+t.hh+':'+t.mm+' '+t.tz+')'}
+  });
+  fillStats(d);
+  attachPopover(d,c,last30(days));
+}
+function fail(){
+  document.querySelectorAll('.uvc').forEach(function(e){if(e.textContent==='\u2026'||e.textContent==='...') e.textContent='n/a'});
+  document.querySelectorAll('.im-stat-vis,.im-stat-cc,.im-stat-asof').forEach(function(e){if(e.textContent==='\u2026') e.textContent='n/a'});
+}
+if(!window.__visitorsData){
+  var ac=typeof AbortController==='function'?new AbortController():null;
+  var timer=setTimeout(function(){try{ac&&ac.abort()}catch(e){}},8000);
+  window.__visitorsData=fetch('/data/visitors.json?'+Date.now(),ac?{signal:ac.signal}:undefined).then(function(r){
+    clearTimeout(timer);
+    if(!r.ok) throw new Error('visitors.json '+r.status);
+    return r.json();
+  });
+}
+window.__visitorsData.then(apply).catch(function(){fail()});
+})();</script>
+
+</body>
+</html>
