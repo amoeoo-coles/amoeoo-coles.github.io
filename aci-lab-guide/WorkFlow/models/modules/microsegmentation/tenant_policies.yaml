@@ -1,0 +1,34 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Module: ACI MicroSegmentation
+# Source: /aci-lab-guide/segmentation/microsegmentation/
+# Attachment chain:
+#   - uSeg EPG aci_p01_useg_web -> BD aci_p01_bd_web, VMM aci_p01_dc3_vds (deployment immediacy Immediate), attribute VM Name contains 02
+#   - Parent EPG aci_p01_epg_web has allow_micro_segmentation true on aci_p01_dc3_vds; intra-EPG isolation ends Unenforced
+module: ACI MicroSegmentation
+source_page: /aci-lab-guide/segmentation/microsegmentation/
+kind: tenant
+track: Tenant Policies (Logical)
+apic:
+  tenants:
+    epgs:
+    - name: aci_p01_epg_web
+      intra_epg_isolation: unenforced
+      isolation_note: Set to Enforced during the test, then set back to Unenforced.
+      vmware_vmm_domains:
+      - name: aci_p01_dc3_vds
+        allow_micro_segmentation: true
+    useg_epgs:
+    - name: aci_p01_useg_web
+      application_profile: aci_p01_ap
+      bridge_domain: aci_p01_bd_web
+      vmware_vmm_domains:
+      - name: aci_p01_dc3_vds
+        deployment_immediacy: immediate
+      attributes:
+      - type: vm-name
+        operator: contains
+        value: '02'

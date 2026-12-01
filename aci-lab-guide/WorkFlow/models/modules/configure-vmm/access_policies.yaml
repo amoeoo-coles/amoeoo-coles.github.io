@@ -1,0 +1,41 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Module: Configure VMM Domain
+# Source: /aci-lab-guide/vmm/configure-vmm-domain/
+# Attachment chain:
+#   - aci_p01_dc3_vds -> aci_p01_vmm_aep and aci_p01_dynamic_vlanpool (150–199 dynamic)
+#   - vCenter acilab_vcenter 198.51.100.193, datacenter dc_pod01, credentials profile aci_p01_credentials (username/password are placeholders only)
+module: Configure VMM Domain
+source_page: /aci-lab-guide/vmm/configure-vmm-domain/
+kind: access
+track: Access Policies (Physical)
+apic:
+  fabric_policies:
+    vmware_vmm_domains:
+    - name: aci_p01_dc3_vds
+      virtual_switch_type: VMware vSphere Distributed Switch
+      access_mode: read-write
+      delimiter: '|'
+      vlan_pool: aci_p01_dynamic_vlanpool
+      vlan_pool_allocation: dynamic
+      aaep: aci_p01_vmm_aep
+      vswitch_cdp_policy: aci_lab_cdp
+      vswitch_port_channel_mode: active
+      port_channel_mode_ui: LACP Active
+      credential_profiles:
+      - name: aci_p01_credentials
+        username: '{{ vcenter_username }}'
+        password: '{{ vcenter_password }}'
+      controllers:
+      - name: acilab_vcenter
+        hostname: 198.51.100.193
+        datacenter: dc_pod01
+        credentials: aci_p01_credentials
+      enhanced_lags:
+      - name: lag1
+        mode: active
+        lb_mode: src-dst-ip-l4port
+        load_balancing_ui: Source and Destination IP Address and TCP/UDP Port

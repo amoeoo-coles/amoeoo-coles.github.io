@@ -1,0 +1,46 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Module: Create L3 OUT
+# Source: /aci-lab-guide/tenants/create-l3out/
+# Attachment chain:
+#   - aci_p01_L3out -> VRF aci_p01_vrf, L3 domain aci_p01_extrtdom
+#   - Node profile node203 (leaf 203, router-id 198.51.100.1) -> interface eth1/1 path 203/1/1 IP 198.51.100.0/31 MTU 1500, OSPF interface policy broadcast
+#   - External EPG aci_p01_l3outepg (contracts added in the next L3Out Contracts step)
+#   - BGP Peer Connectivity Profile: not in this module (this L3Out uses OSPF)
+module: Create L3 OUT
+source_page: /aci-lab-guide/tenants/create-l3out/
+kind: tenant
+track: Tenant Policies (Logical)
+apic:
+  tenants:
+    l3outs:
+    - name: aci_p01_L3out
+      tenant: aci_p01_tenant
+      vrf: aci_p01_vrf
+      l3_domain: aci_p01_extrtdom
+      bgp: not in this module
+      ospf:
+        enabled: true
+        area: 0.0.0.1
+        area_type: regular
+        ui: OSPF, Regular area (Area 1, ACI default)
+      node_profiles:
+      - name: node203
+        nodes:
+        - node_id: 203
+          router_id: 198.51.100.1
+          ui_node: L3 (Node-203)
+        interface_profiles:
+        - name: eth1-1
+          interfaces:
+          - path: 203/1/1
+            interface_ui: eth1/1
+            ip: 198.51.100.0/31
+            mtu: 1500
+            ospf_interface_policy: broadcast
+      external_epgs:
+      - name: aci_p01_l3outepg
+      external_neighbour_verification: 198.51.100.1/31, OSPF process 11, area 0.0.0.1

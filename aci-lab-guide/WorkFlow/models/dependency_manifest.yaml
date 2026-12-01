@@ -1,0 +1,1044 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+title: ACI Demo Guide WorkFlow — dependency manifest
+version: v1 · 1 Dec 2026, 7:30 PM AEDT
+source: Published pages under https://amoeoo-coles.github.io/aci-lab-guide/
+demo: Cisco Live LTRDCN-2143 pod1
+pages_walked: 70
+tracks:
+- Access Policies (Physical)
+- Tenant Policies (Logical)
+apic_create_order_access:
+- VLAN Pools
+- 'Physical / External Routed (L3Out) / VMM Domains (L2Out: not in this lab)'
+- AAEPs
+- Interface Policies (Link Level, CDP, LLDP, LACP, MCP, L2; STP named policy is not in this lab)
+- Access / PC / vPC Interface Policy Groups
+- Leaf Interface Profiles (Port Selectors)
+- Leaf Switch Profiles (Switch Selectors -> Interface Profile associations)
+apic_create_order_tenant:
+- Tenant
+- VRF
+- L3Out (this lab creates the L3Out before bridge domains, then associates BDs later)
+- Filters
+- Contracts
+- Bridge Domains and Subnets (linked to VRF; optional L3Out association)
+- Application Profiles
+- EPGs (linked to BD, Domains, static ports or VMM, contracts)
+- DHCP Relay (applied to a BD)
+- ESG and uSeg EPGs (later modules)
+constructs_not_in_these_modules:
+- construct: BGP Peer Connectivity Profile
+  track: Tenant Policies (Logical)
+  status: not in this module
+  note: The pod1 L3Out aci_p01_L3out uses OSPF (regular area 0.0.0.1, interface policy broadcast),
+    not BGP.
+- construct: External Bridged Networks / L2Out domain
+  track: Access Policies (Physical)
+  status: not in this module
+  note: No L2Out domain is created. L2 connectivity uses physical domain aci_p01_physdom and a static
+    PC path.
+- construct: STP interface policy (named)
+  track: Access Policies (Physical)
+  status: not in this module
+  note: The illustrative NX-OS chain on the Access Policies pages shows 'spanning-tree bpdufilter
+    enable', but no STP policy name appears in any pod1 values table.
+- construct: QoS / Storm Control interface policies
+  track: Access Policies (Physical)
+  status: not in this module
+  note: Not named on any walked module page.
+modules:
+- id: hub
+  title: ACI Demo Guide
+  section: Hub
+  source_page: /aci-lab-guide/
+  kind: hub
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/hub/access_policies.yaml
+    tenant_policies: models/hub/tenant_policies.yaml
+- id: introduction
+  title: Introduction
+  section: 1 Introduction
+  source_page: /aci-lab-guide/introduction/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/introduction/access_policies.yaml
+    tenant_policies: models/introduction/tenant_policies.yaml
+- id: introduction-landing
+  title: Introduction (landing)
+  section: 1 Introduction
+  source_page: /aci-lab-guide/introduction/landing/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/introduction-landing/access_policies.yaml
+    tenant_policies: models/introduction-landing/tenant_policies.yaml
+- id: aci-basics
+  title: ACI Basics
+  section: 2 ACI Basics
+  source_page: /aci-lab-guide/aci-basics/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/aci-basics/access_policies.yaml
+    tenant_policies: models/aci-basics/tenant_policies.yaml
+- id: aci-concepts
+  title: ACI Concepts
+  section: 2 ACI Basics
+  source_page: /aci-lab-guide/aci-basics/aci-concepts/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/aci-concepts/access_policies.yaml
+    tenant_policies: models/aci-concepts/tenant_policies.yaml
+- id: login-to-apic
+  title: Login to APIC
+  section: 2 ACI Basics
+  source_page: /aci-lab-guide/aci-basics/login-to-apic/
+  kind: values
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/login-to-apic/access_policies.yaml
+    tenant_policies: models/login-to-apic/tenant_policies.yaml
+- id: access-policies
+  title: Access Policies
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/access-policies/access_policies.yaml
+    tenant_policies: models/access-policies/tenant_policies.yaml
+- id: why-access-policies
+  title: Why Access Policies?
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/why-access-policies/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/why-access-policies/access_policies.yaml
+    tenant_policies: models/why-access-policies/tenant_policies.yaml
+- id: vlan-pool
+  title: VLAN Pools
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/vlan-pool/
+  kind: access
+  access_objects:
+  - aci_p01_static_vlanpool
+  - aci_p01_dynamic_vlanpool
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - 'VLAN Pools: aci_p01_static_vlanpool (100–149 static), aci_p01_dynamic_vlanpool (150–199 dynamic)'
+  models:
+    access_policies: models/vlan-pool/access_policies.yaml
+    tenant_policies: models/vlan-pool/tenant_policies.yaml
+- id: physical-domain
+  title: Physical Domains
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/physical-domain/
+  kind: access
+  access_objects:
+  - aci_p01_physdom
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_physdom -> aci_p01_static_vlanpool (100–149 static)
+  models:
+    access_policies: models/physical-domain/access_policies.yaml
+    tenant_policies: models/physical-domain/tenant_policies.yaml
+- id: l3-domain
+  title: L3 Domains
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/l3-domain/
+  kind: access
+  access_objects:
+  - aci_p01_extrtdom
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_extrtdom -> VLAN pool not used (routed port, no sub-interface/SVI)
+  models:
+    access_policies: models/l3-domain/access_policies.yaml
+    tenant_policies: models/l3-domain/tenant_policies.yaml
+- id: aaep
+  title: AEP Policy
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/aaep/
+  kind: access
+  access_objects:
+  - aci_p01_l2_aep
+  - aci_p01_l3_aep
+  - aci_p01_vmm_aep
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_l2_aep -> aci_p01_physdom -> aci_p01_static_vlanpool
+  - aci_p01_l3_aep -> aci_p01_extrtdom -> VLAN pool not used
+  - aci_p01_vmm_aep -> domain added later (aci_p01_dc3_vds)
+  models:
+    access_policies: models/aaep/access_policies.yaml
+    tenant_policies: models/aaep/tenant_policies.yaml
+- id: access-intpolg
+  title: Access Interface Policy Group
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/access-interface-policy-group/
+  kind: access
+  access_objects:
+  - aci_p01_intpolg_access
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_intpolg_access -> aci_p01_l3_aep -> aci_p01_extrtdom -> VLAN pool not used
+  - aci_p01_intpolg_access uses pre-existing policies aci_lab_10G, aci_lab_cdp, aci_lab_lldp, aci_lab_mcp,
+    aci_lab_l2global
+  models:
+    access_policies: models/access-intpolg/access_policies.yaml
+    tenant_policies: models/access-intpolg/tenant_policies.yaml
+- id: pc-intpolg
+  title: PC Interface Policy Group
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/pc-interface-policy-group/
+  kind: access
+  access_objects:
+  - aci_p01_intpolg_pc
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_intpolg_pc -> aci_p01_l2_aep -> aci_p01_physdom -> aci_p01_static_vlanpool (100–149)
+  models:
+    access_policies: models/pc-intpolg/access_policies.yaml
+    tenant_policies: models/pc-intpolg/tenant_policies.yaml
+- id: vpc-intpolg
+  title: vPC Interface Policy Group
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/vpc-interface-policy-group/
+  kind: access
+  access_objects:
+  - aci_p01_intpolg_vpc
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_intpolg_vpc -> aci_p01_vmm_aep -> (VMM domain added later) aci_p01_dc3_vds -> aci_p01_dynamic_vlanpool
+    (150–199)
+  models:
+    access_policies: models/vpc-intpolg/access_policies.yaml
+    tenant_policies: models/vpc-intpolg/tenant_policies.yaml
+- id: wizard-access
+  title: Interface Wizard for Access
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/interface-wizard-access/
+  kind: access
+  access_objects:
+  - leaf203_access_intprof
+  - leaf203
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - leaf203 (node 203) -> leaf203_access_intprof (eth1/1) -> aci_p01_intpolg_access -> aci_p01_l3_aep
+    -> aci_p01_extrtdom -> VLAN pool not used
+  models:
+    access_policies: models/wizard-access/access_policies.yaml
+    tenant_policies: models/wizard-access/tenant_policies.yaml
+- id: wizard-pc
+  title: Interface Wizard for PC
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/interface-wizard-pc/
+  kind: access
+  access_objects:
+  - leaf205_pc_intprof
+  - leaf205
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - leaf205 (node 205) -> leaf205_pc_intprof (eth1/1-2) -> aci_p01_intpolg_pc -> aci_p01_l2_aep ->
+    aci_p01_physdom -> aci_p01_static_vlanpool (100–149)
+  models:
+    access_policies: models/wizard-pc/access_policies.yaml
+    tenant_policies: models/wizard-pc/tenant_policies.yaml
+- id: wizard-vpc
+  title: Interface Wizard for VPC
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/interface-wizard-vpc/
+  kind: access
+  access_objects:
+  - vpc_207_208_intprof
+  - vpc_207_208
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - vpc_207_208 / VPC-Leafs-207-208 (nodes 207–208) -> vpc_207_208_intprof (eth1/1) -> aci_p01_intpolg_vpc
+    -> aci_p01_vmm_aep -> aci_p01_dc3_vds -> aci_p01_dynamic_vlanpool (150–199)
+  models:
+    access_policies: models/wizard-vpc/access_policies.yaml
+    tenant_policies: models/wizard-vpc/tenant_policies.yaml
+- id: verify-access
+  title: Verify all Access Policies
+  section: 3 Access Policies
+  source_page: /aci-lab-guide/access-policies/verify-access-policies/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/verify-access/access_policies.yaml
+    tenant_policies: models/verify-access/tenant_policies.yaml
+- id: vmm
+  title: ACI VMM Integration
+  section: 4 ACI VMM Integration
+  source_page: /aci-lab-guide/vmm/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/vmm/access_policies.yaml
+    tenant_policies: models/vmm/tenant_policies.yaml
+- id: vmware-integration
+  title: VMware ACI Integration
+  section: 4 ACI VMM Integration
+  source_page: /aci-lab-guide/vmm/vmware-integration/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/vmware-integration/access_policies.yaml
+    tenant_policies: models/vmware-integration/tenant_policies.yaml
+- id: configure-vmm
+  title: Configure VMM Domain
+  section: 4 ACI VMM Integration
+  source_page: /aci-lab-guide/vmm/configure-vmm-domain/
+  kind: access
+  access_objects:
+  - aci_p01_dc3_vds
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - aci_p01_dc3_vds -> aci_p01_vmm_aep and aci_p01_dynamic_vlanpool (150–199 dynamic)
+  - vCenter acilab_vcenter 198.51.100.193, datacenter dc_pod01, credentials profile aci_p01_credentials
+    (username/password are placeholders only)
+  models:
+    access_policies: models/configure-vmm/access_policies.yaml
+    tenant_policies: models/configure-vmm/tenant_policies.yaml
+- id: explore-vcenter
+  title: Explore vCenter Integration
+  section: 4 ACI VMM Integration
+  source_page: /aci-lab-guide/vmm/explore-vcenter/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/explore-vcenter/access_policies.yaml
+    tenant_policies: models/explore-vcenter/tenant_policies.yaml
+- id: add-hosts-to-dvs
+  title: Add Hosts to DVS
+  section: 4 ACI VMM Integration
+  source_page: /aci-lab-guide/vmm/add-hosts-to-dvs/
+  kind: access
+  access_objects:
+  - pod01-compute1
+  tenant_objects:
+  - not in this module
+  attachment_chain:
+  - pod01-compute1 uplinks vmnic2=lag1-0, vmnic3=lag1-1 on vDS aci_p01_dc3_vds (enhanced LAG lag1)
+  models:
+    access_policies: models/add-hosts-to-dvs/access_policies.yaml
+    tenant_policies: models/add-hosts-to-dvs/tenant_policies.yaml
+- id: tenants
+  title: Tenants
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/tenants/access_policies.yaml
+    tenant_policies: models/tenants/tenant_policies.yaml
+- id: about-tenants
+  title: What are Tenants?
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/about-tenants/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/about-tenants/access_policies.yaml
+    tenant_policies: models/about-tenants/tenant_policies.yaml
+- id: create-tenant
+  title: Create Tenant
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-tenant/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_tenant
+  - aci_p01_vrf
+  attachment_chain:
+  - Tenant aci_p01_tenant -> VRF aci_p01_vrf
+  models:
+    access_policies: models/create-tenant/access_policies.yaml
+    tenant_policies: models/create-tenant/tenant_policies.yaml
+- id: create-l3out
+  title: Create L3 OUT
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-l3out/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_L3out
+  attachment_chain:
+  - aci_p01_L3out -> VRF aci_p01_vrf, L3 domain aci_p01_extrtdom
+  - Node profile node203 (leaf 203, router-id 198.51.100.1) -> interface eth1/1 path 203/1/1 IP 198.51.100.0/31
+    MTU 1500, OSPF interface policy broadcast
+  - External EPG aci_p01_l3outepg (contracts added in the next L3Out Contracts step)
+  - 'BGP Peer Connectivity Profile: not in this module (this L3Out uses OSPF)'
+  models:
+    access_policies: models/create-l3out/access_policies.yaml
+    tenant_policies: models/create-l3out/tenant_policies.yaml
+- id: what-are-contracts
+  title: What are Contracts?
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/what-are-contracts/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/what-are-contracts/access_policies.yaml
+    tenant_policies: models/what-are-contracts/tenant_policies.yaml
+- id: l3out-contracts
+  title: L3Out Contracts
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/l3out-contracts/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_L3out
+  attachment_chain:
+  - aci_p01_l3outepg (on aci_p01_L3out) consumes common/web-ltraci-2143 (pre-existing in tenant common)
+  models:
+    access_policies: models/l3out-contracts/access_policies.yaml
+    tenant_policies: models/l3out-contracts/tenant_policies.yaml
+- id: create-bridge-domains
+  title: Create Bridge Domains
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-bridge-domains/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_bd_web
+  - aci_p01_bd_app
+  attachment_chain:
+  - aci_p01_bd_web -> VRF aci_p01_vrf, subnet 198.51.100.1/29 (Advertised Externally), associated
+    L3Out aci_p01_L3out
+  - aci_p01_bd_app -> VRF aci_p01_vrf, subnet 203.0.113.1/24 (Private, not advertised)
+  models:
+    access_policies: models/create-bridge-domains/access_policies.yaml
+    tenant_policies: models/create-bridge-domains/tenant_policies.yaml
+- id: create-mgmt-bd
+  title: Create Mgmt Bridge Domain
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-mgmt-bridge-domain/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_bd_mgmt
+  attachment_chain:
+  - aci_p01_bd_mgmt -> shared VRF k8s_vrf, subnet 198.51.100.1/29 (Advertised Externally), associated
+    L3Out k8s
+  - 'Note: the published pages also record 198.51.100.1/29 on aci_p01_bd_web. Values are preserved
+    as published.'
+  models:
+    access_policies: models/create-mgmt-bd/access_policies.yaml
+    tenant_policies: models/create-mgmt-bd/tenant_policies.yaml
+- id: dhcp-relay
+  title: Create DHCP Relay
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/dhcp-relay/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_bd_mgmt
+  - aci_p01_dhcp
+  attachment_chain:
+  - 'aci_p01_dhcp provider: common / L3Out k8s / external network k8s-epg / server 198.51.100.7'
+  - Label applied on BD aci_p01_bd_mgmt, scope Tenant
+  models:
+    access_policies: models/dhcp-relay/access_policies.yaml
+    tenant_policies: models/dhcp-relay/tenant_policies.yaml
+- id: create-mgmt-ap
+  title: Create MGMT Application Profile
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-mgmt-application-profile/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_ap_mgmt
+  - aci_p01_epg_mgmt
+  attachment_chain:
+  - aci_p01_ap_mgmt / aci_p01_epg_mgmt -> BD aci_p01_bd_mgmt, VMM domain aci_p01_dc3_vds, provides
+    common/mgmt-ltraci-2143
+  models:
+    access_policies: models/create-mgmt-ap/access_policies.yaml
+    tenant_policies: models/create-mgmt-ap/tenant_policies.yaml
+- id: add-mgmt-portgroup
+  title: Add Mgmt PortGroup to VM
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/add-mgmt-portgroup/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/add-mgmt-portgroup/access_policies.yaml
+    tenant_policies: models/add-mgmt-portgroup/tenant_policies.yaml
+- id: create-application-profile
+  title: Create Application Profile
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-application-profile/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_ap
+  - aci_p01_epg_web
+  - aci_p01_epg_app
+  - aci_p01_fil
+  - aci_p01_con
+  attachment_chain:
+  - Filter aci_p01_fil (icmp) -> subject aci_p01_sub -> contract aci_p01_con
+  - aci_p01_ap / aci_p01_epg_web -> BD aci_p01_bd_web, VMM aci_p01_dc3_vds, provides common/web-ltraci-2143,
+    consumes aci_p01_con
+  - aci_p01_ap / aci_p01_epg_app -> BD aci_p01_bd_app, VMM aci_p01_dc3_vds, provides aci_p01_con
+  models:
+    access_policies: models/create-application-profile/access_policies.yaml
+    tenant_policies: models/create-application-profile/tenant_policies.yaml
+- id: verify-tenant
+  title: Verify all Tenant Policies
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/verify-tenant-policies/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/verify-tenant/access_policies.yaml
+    tenant_policies: models/verify-tenant/tenant_policies.yaml
+- id: add-port-groups-to-vm
+  title: Add Port Groups to VM
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/add-port-groups-to-vm/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/add-port-groups-to-vm/access_policies.yaml
+    tenant_policies: models/add-port-groups-to-vm/tenant_policies.yaml
+- id: create-l2-bd
+  title: Create L2 Bridge Domain
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-l2-bridge-domain/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_bd_l2
+  attachment_chain:
+  - aci_p01_bd_l2 -> VRF aci_p01_vrf, unicast routing disabled, ARP flooding enabled, L2 unknown unicast
+    flood
+  models:
+    access_policies: models/create-l2-bd/access_policies.yaml
+    tenant_policies: models/create-l2-bd/tenant_policies.yaml
+- id: create-l2-ap
+  title: Create L2 App Profile
+  section: 5 Tenants
+  source_page: /aci-lab-guide/tenants/create-l2-app-profile/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_ap_L2
+  - aci_p01_epg_L2
+  attachment_chain:
+  - aci_p01_ap_L2 / aci_p01_epg_L2 -> BD aci_p01_bd_l2, physical domain aci_p01_physdom, static path
+    PC aci_p01_intpolg_pc encap vlan-100
+  - 'This EPG therefore joins the Access Policies chain: aci_p01_intpolg_pc -> aci_p01_l2_aep -> aci_p01_physdom
+    -> aci_p01_static_vlanpool'
+  models:
+    access_policies: models/create-l2-ap/access_policies.yaml
+    tenant_policies: models/create-l2-ap/tenant_policies.yaml
+- id: day2
+  title: Day 2 Operations
+  section: 6 Day 2 Operations
+  source_page: /aci-lab-guide/day2/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/day2/access_policies.yaml
+    tenant_policies: models/day2/tenant_policies.yaml
+- id: aci-testing
+  title: ACI Testing
+  section: 6 Day 2 Operations
+  source_page: /aci-lab-guide/day2/aci-testing/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_fil
+  attachment_chain:
+  - Existing filter aci_p01_fil gains entry ssh (TCP destination 22), used by contract aci_p01_con
+  models:
+    access_policies: models/aci-testing/access_policies.yaml
+    tenant_policies: models/aci-testing/tenant_policies.yaml
+- id: aci-troubleshooting
+  title: ACI Troubleshooting
+  section: 6 Day 2 Operations
+  source_page: /aci-lab-guide/day2/aci-troubleshooting/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/aci-troubleshooting/access_policies.yaml
+    tenant_policies: models/aci-troubleshooting/tenant_policies.yaml
+- id: fault-counts
+  title: Fault Counts
+  section: 6 Day 2 Operations
+  source_page: /aci-lab-guide/day2/fault-counts/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/fault-counts/access_policies.yaml
+    tenant_policies: models/fault-counts/tenant_policies.yaml
+- id: esg
+  title: Endpoint Security Group
+  section: 7 Endpoint Security Group
+  source_page: /aci-lab-guide/esg/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/esg/access_policies.yaml
+    tenant_policies: models/esg/tenant_policies.yaml
+- id: esg-concepts
+  title: ESG Concepts
+  section: 7 Endpoint Security Group
+  source_page: /aci-lab-guide/esg/concepts/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/esg-concepts/access_policies.yaml
+    tenant_policies: models/esg-concepts/tenant_policies.yaml
+- id: configure-esg
+  title: ESG
+  section: 7 Endpoint Security Group
+  source_page: /aci-lab-guide/esg/configure-esg/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_esg
+  attachment_chain:
+  - aci_p01_esg in AP aci_p01_ap -> VRF aci_p01_vrf, IP selectors 198.51.100.1/29 and 203.0.113.1/24
+  - aci_p01_con is removed from aci_p01_epg_web in this step
+  models:
+    access_policies: models/configure-esg/access_policies.yaml
+    tenant_policies: models/configure-esg/tenant_policies.yaml
+- id: segmentation
+  title: ACI Segmentation
+  section: 8 ACI Segmentation
+  source_page: /aci-lab-guide/segmentation/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/segmentation/access_policies.yaml
+    tenant_policies: models/segmentation/tenant_policies.yaml
+- id: microseg-concepts
+  title: MicroSegmentation Concepts
+  section: 8 ACI Segmentation
+  source_page: /aci-lab-guide/segmentation/concepts/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/microseg-concepts/access_policies.yaml
+    tenant_policies: models/microseg-concepts/tenant_policies.yaml
+- id: microsegmentation
+  title: ACI MicroSegmentation
+  section: 8 ACI Segmentation
+  source_page: /aci-lab-guide/segmentation/microsegmentation/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - aci_p01_epg_web
+  - aci_p01_useg_web
+  attachment_chain:
+  - uSeg EPG aci_p01_useg_web -> BD aci_p01_bd_web, VMM aci_p01_dc3_vds (deployment immediacy Immediate),
+    attribute VM Name contains 02
+  - Parent EPG aci_p01_epg_web has allow_micro_segmentation true on aci_p01_dc3_vds; intra-EPG isolation
+    ends Unenforced
+  models:
+    access_policies: models/microsegmentation/access_policies.yaml
+    tenant_policies: models/microsegmentation/tenant_policies.yaml
+- id: nexus-dashboard
+  title: Nexus Dashboard
+  section: 9 Nexus Dashboard
+  source_page: /aci-lab-guide/nexus-dashboard/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/nexus-dashboard/access_policies.yaml
+    tenant_policies: models/nexus-dashboard/tenant_policies.yaml
+- id: nd-platform
+  title: Platform
+  section: 9 Nexus Dashboard
+  source_page: /aci-lab-guide/nexus-dashboard/platform/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/nd-platform/access_policies.yaml
+    tenant_policies: models/nd-platform/tenant_policies.yaml
+- id: orchestrator
+  title: Orchestrator
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/orchestrator/access_policies.yaml
+    tenant_policies: models/orchestrator/tenant_policies.yaml
+- id: about-multi-site
+  title: About Multi-Site
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/about-multi-site/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/about-multi-site/access_policies.yaml
+    tenant_policies: models/about-multi-site/tenant_policies.yaml
+- id: ndo-schema
+  title: ND Orchestrator Schema
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/schema/
+  kind: values
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/ndo-schema/access_policies.yaml
+    tenant_policies: models/ndo-schema/tenant_policies.yaml
+- id: ndo-network
+  title: ND Orchestrator Network
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/network/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - msite_p01_tenant
+  - msite_p01_vrf
+  - msite_p01_bd
+  - msite_p01_ap
+  - msite_p01_epg
+  attachment_chain:
+  - msite_p01_tenant -> msite_p01_vrf -> msite_p01_bd (192.0.2.1/24) -> msite_p01_ap / msite_p01_epg,
+    stretched to sites DC1 and DC3
+  models:
+    access_policies: models/ndo-network/access_policies.yaml
+    tenant_policies: models/ndo-network/tenant_policies.yaml
+- id: ndo-vmm
+  title: ND Orchestrator VMM
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/vmm/
+  kind: tenant
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - msite_p01_epg
+  attachment_chain:
+  - msite_p01_epg -> DC1 VMM clemea-rsite-dc1 and DC3 VMM aci_p01_dc3_vds (On Demand / On Demand,
+    VLAN mode Dynamic)
+  models:
+    access_policies: models/ndo-vmm/access_policies.yaml
+    tenant_policies: models/ndo-vmm/tenant_policies.yaml
+- id: ndo-deploy
+  title: ND Orchestrator Deploy
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/deploy/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/ndo-deploy/access_policies.yaml
+    tenant_policies: models/ndo-deploy/tenant_policies.yaml
+- id: endpoints-across-sites
+  title: Endpoints across sites
+  section: 10 Orchestrator
+  source_page: /aci-lab-guide/orchestrator/endpoints-across-sites/
+  kind: verify
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/endpoints-across-sites/access_policies.yaml
+    tenant_policies: models/endpoints-across-sites/tenant_policies.yaml
+- id: insights
+  title: Insights
+  section: 11 Insights
+  source_page: /aci-lab-guide/insights/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/insights/access_policies.yaml
+    tenant_policies: models/insights/tenant_policies.yaml
+- id: nd-insights
+  title: ND Insights
+  section: 11 Insights
+  source_page: /aci-lab-guide/insights/nd-insights/
+  kind: values
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/nd-insights/access_policies.yaml
+    tenant_policies: models/nd-insights/tenant_policies.yaml
+- id: conclusion
+  title: Conclusion
+  section: 12 Conclusion
+  source_page: /aci-lab-guide/conclusion/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/conclusion/access_policies.yaml
+    tenant_policies: models/conclusion/tenant_policies.yaml
+- id: conclusion-page
+  title: Conclusion (page)
+  section: 12 Conclusion
+  source_page: /aci-lab-guide/conclusion/conclusion/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/conclusion-page/access_policies.yaml
+    tenant_policies: models/conclusion-page/tenant_policies.yaml
+- id: finished
+  title: Finished
+  section: 12 Conclusion
+  source_page: /aci-lab-guide/conclusion/finished/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/finished/access_policies.yaml
+    tenant_policies: models/finished/tenant_policies.yaml
+- id: references
+  title: References
+  section: 13 References
+  source_page: /aci-lab-guide/references/
+  kind: section
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/references/access_policies.yaml
+    tenant_policies: models/references/tenant_policies.yaml
+- id: fabric-initialization
+  title: Initializing the ACI Fabric
+  section: 13 References
+  source_page: /aci-lab-guide/references/fabric-initialization/
+  kind: values
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/fabric-initialization/access_policies.yaml
+    tenant_policies: models/fabric-initialization/tenant_policies.yaml
+- id: connecting-infra-nodes
+  title: Connecting INFRA nodes
+  section: 13 References
+  source_page: /aci-lab-guide/references/connecting-infra-nodes/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/connecting-infra-nodes/access_policies.yaml
+    tenant_policies: models/connecting-infra-nodes/tenant_policies.yaml
+- id: deploying-multisite-orch
+  title: Deploying MultiSite Orch.
+  section: 13 References
+  source_page: /aci-lab-guide/references/deploying-multisite-orch/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/deploying-multisite-orch/access_policies.yaml
+    tenant_policies: models/deploying-multisite-orch/tenant_policies.yaml
+- id: multisite-apic-setup
+  title: Multi-Site APIC Setup
+  section: 13 References
+  source_page: /aci-lab-guide/references/multisite-apic-setup/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/multisite-apic-setup/access_policies.yaml
+    tenant_policies: models/multisite-apic-setup/tenant_policies.yaml
+- id: multisite-orch-setup
+  title: Multi-Site Orch. Setup
+  section: 13 References
+  source_page: /aci-lab-guide/references/multisite-orch-setup/
+  kind: conceptual
+  access_objects:
+  - not in this module
+  tenant_objects:
+  - not in this module
+  attachment_chain: []
+  models:
+    access_policies: models/multisite-orch-setup/access_policies.yaml
+    tenant_policies: models/multisite-orch-setup/tenant_policies.yaml

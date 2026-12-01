@@ -1,0 +1,30 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Module: Create Mgmt Bridge Domain
+# Source: /aci-lab-guide/tenants/create-mgmt-bridge-domain/
+# Attachment chain:
+#   - aci_p01_bd_mgmt -> shared VRF k8s_vrf, subnet 198.51.100.1/29 (Advertised Externally), associated L3Out k8s
+#   - Note: the published pages also record 198.51.100.1/29 on aci_p01_bd_web. Values are preserved as published.
+module: Create Mgmt Bridge Domain
+source_page: /aci-lab-guide/tenants/create-mgmt-bridge-domain/
+kind: tenant
+track: Tenant Policies (Logical)
+apic:
+  tenants:
+    bridge_domains:
+    - name: aci_p01_bd_mgmt
+      tenant: aci_p01_tenant
+      vrf: k8s_vrf
+      vrf_note: Shared VRF k8s_vrf (pre-existing, not created in this module).
+      unicast_routing: true
+      subnets:
+      - ip: 198.51.100.1/29
+        public: true
+        private: false
+        scope_ui: Advertised Externally
+      l3outs:
+      - k8s
+      l3out_note: Associated L3Out k8s is a shared object (pre-existing in tenant common).

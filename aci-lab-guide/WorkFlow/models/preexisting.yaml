@@ -1,0 +1,79 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Lab baseline / shared objects referenced but not created in the walked modules.
+preexisting:
+  interface_policies:
+  - name: aci_lab_10G
+    kind: link_level
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_cdp
+    kind: cdp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+    - aci_p01_dc3_vds
+  - name: aci_lab_lldp
+    kind: lldp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_mcp
+    kind: mcp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_l2global
+    kind: l2_interface
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_lacp
+    kind: port_channel
+    used_by:
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  fabric_vpc_pair:
+    name: VPC-Leafs-207-208
+    nodes:
+    - 207
+    - 208
+    note: Named on the Interface Wizard for VPC page as the vPC leaf pair.
+  common_tenant:
+    tenant: common
+    contracts:
+    - web-ltraci-2143
+    - mgmt-ltraci-2143
+    l3out: k8s
+    external_epg: k8s-epg
+    vrf: k8s_vrf
+    note: Shared objects in tenant common, used by the pod1 tenant but not created in these lab modules.
+constructs_not_in_these_modules:
+- construct: BGP Peer Connectivity Profile
+  track: Tenant Policies (Logical)
+  status: not in this module
+  note: The pod1 L3Out aci_p01_L3out uses OSPF (regular area 0.0.0.1, interface policy broadcast),
+    not BGP.
+- construct: External Bridged Networks / L2Out domain
+  track: Access Policies (Physical)
+  status: not in this module
+  note: No L2Out domain is created. L2 connectivity uses physical domain aci_p01_physdom and a static
+    PC path.
+- construct: STP interface policy (named)
+  track: Access Policies (Physical)
+  status: not in this module
+  note: The illustrative NX-OS chain on the Access Policies pages shows 'spanning-tree bpdufilter
+    enable', but no STP policy name appears in any pod1 values table.
+- construct: QoS / Storm Control interface policies
+  track: Access Policies (Physical)
+  status: not in this module
+  note: Not named on any walked module page.

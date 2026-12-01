@@ -1,0 +1,238 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Combined Access Policies (Physical) model for every walked module.
+apic:
+  access_policies:
+    vlan_pools:
+    - name: aci_p01_static_vlanpool
+      allocation: static
+      ranges:
+      - from: 100
+        to: 149
+        allocation: static
+    - name: aci_p01_dynamic_vlanpool
+      allocation: dynamic
+      ranges:
+      - from: 150
+        to: 199
+        allocation: dynamic
+    physical_domains:
+    - name: aci_p01_physdom
+      vlan_pool: aci_p01_static_vlanpool
+      vlan_pool_allocation: static
+    routed_domains:
+    - name: aci_p01_extrtdom
+      vlan_pool: Not used (routed port, no sub-interface/SVI)
+      note: The L3 domain page records that a VLAN pool is not used because this is a routed port.
+    aaeps:
+    - name: aci_p01_l2_aep
+      physical_domains:
+      - aci_p01_physdom
+      infra_vlan: false
+    - name: aci_p01_l3_aep
+      routed_domains:
+      - aci_p01_extrtdom
+      infra_vlan: false
+    - name: aci_p01_vmm_aep
+      infra_vlan: false
+      domains: None yet (added with the VMM domain)
+      note: VMM domain aci_p01_dc3_vds is associated in the Configure VMM Domain step.
+    leaf_interface_policy_groups:
+    - name: aci_p01_intpolg_access
+      type: access
+      aaep: aci_p01_l3_aep
+      link_level_policy: aci_lab_10G
+      cdp_policy: aci_lab_cdp
+      lldp_policy: aci_lab_lldp
+      mcp_policy: aci_lab_mcp
+      l2_interface_policy: aci_lab_l2global
+      stp_policy: not in this module
+      port_channel_policy: not in this module
+    - name: aci_p01_intpolg_pc
+      type: pc
+      aaep: aci_p01_l2_aep
+      link_level_policy: aci_lab_10G
+      cdp_policy: aci_lab_cdp
+      lldp_policy: aci_lab_lldp
+      port_channel_policy: aci_lab_lacp
+      l2_interface_policy: aci_lab_l2global
+      mcp_policy: aci_lab_mcp
+      stp_policy: not in this module
+    - name: aci_p01_intpolg_vpc
+      type: vpc
+      aaep: aci_p01_vmm_aep
+      link_level_policy: aci_lab_10G
+      cdp_policy: aci_lab_cdp
+      lldp_policy: aci_lab_lldp
+      l2_interface_policy: aci_lab_l2global
+      port_channel_policy: aci_lab_lacp
+      mcp_policy: aci_lab_mcp
+      stp_policy: not in this module
+    leaf_interface_profiles:
+    - name: leaf203_access_intprof
+      note: The page notes that the wizard-assigned name may differ.
+      selectors:
+      - name: eth1-1
+        policy_group: aci_p01_intpolg_access
+        port_blocks:
+        - from_card: 1
+          from_port: 1
+          to_port: 1
+    - name: leaf205_pc_intprof
+      selectors:
+      - name: eth1-1-2
+        policy_group: aci_p01_intpolg_pc
+        port_blocks:
+        - from_card: 1
+          from_port: 1
+          to_port: 2
+    - name: vpc_207_208_intprof
+      selectors:
+      - name: eth1-1
+        policy_group: aci_p01_intpolg_vpc
+        port_blocks:
+        - from_card: 1
+          from_port: 1
+          to_port: 1
+    leaf_switch_profiles:
+    - name: leaf203
+      selectors:
+      - name: leaf203
+        node_blocks:
+        - from: 203
+          to: 203
+      interface_profiles:
+      - leaf203_access_intprof
+    - name: leaf205
+      selectors:
+      - name: leaf205
+        node_blocks:
+        - from: 205
+          to: 205
+      interface_profiles:
+      - leaf205_pc_intprof
+    - name: vpc_207_208
+      selectors:
+      - name: leaves_207_208
+        node_blocks:
+        - from: 207
+          to: 208
+      interface_profiles:
+      - vpc_207_208_intprof
+  fabric_policies:
+    vmware_vmm_domains:
+    - name: aci_p01_dc3_vds
+      virtual_switch_type: VMware vSphere Distributed Switch
+      access_mode: read-write
+      delimiter: '|'
+      vlan_pool: aci_p01_dynamic_vlanpool
+      vlan_pool_allocation: dynamic
+      aaep: aci_p01_vmm_aep
+      vswitch_cdp_policy: aci_lab_cdp
+      vswitch_port_channel_mode: active
+      port_channel_mode_ui: LACP Active
+      credential_profiles:
+      - name: aci_p01_credentials
+        username: '{{ vcenter_username }}'
+        password: '{{ vcenter_password }}'
+      controllers:
+      - name: acilab_vcenter
+        hostname: 198.51.100.193
+        datacenter: dc_pod01
+        credentials: aci_p01_credentials
+      enhanced_lags:
+      - name: lag1
+        mode: active
+        lb_mode: src-dst-ip-l4port
+        load_balancing_ui: Source and Destination IP Address and TCP/UDP Port
+    host_uplinks:
+    - vds: aci_p01_dc3_vds
+      esxi_host: pod01-compute1
+      uplinks:
+      - vmnic: vmnic2
+        lag_member: lag1-0
+      - vmnic: vmnic3
+        lag_member: lag1-1
+interface_policies_referenced_preexisting:
+- aci_lab_10G
+- aci_lab_cdp
+- aci_lab_lldp
+- aci_lab_mcp
+- aci_lab_l2global
+- aci_lab_lacp
+constructs_not_in_these_modules:
+- construct: BGP Peer Connectivity Profile
+  track: Tenant Policies (Logical)
+  status: not in this module
+  note: The pod1 L3Out aci_p01_L3out uses OSPF (regular area 0.0.0.1, interface policy broadcast),
+    not BGP.
+- construct: External Bridged Networks / L2Out domain
+  track: Access Policies (Physical)
+  status: not in this module
+  note: No L2Out domain is created. L2 connectivity uses physical domain aci_p01_physdom and a static
+    PC path.
+- construct: STP interface policy (named)
+  track: Access Policies (Physical)
+  status: not in this module
+  note: The illustrative NX-OS chain on the Access Policies pages shows 'spanning-tree bpdufilter
+    enable', but no STP policy name appears in any pod1 values table.
+- construct: QoS / Storm Control interface policies
+  track: Access Policies (Physical)
+  status: not in this module
+  note: Not named on any walked module page.
+preexisting:
+  interface_policies:
+  - name: aci_lab_10G
+    kind: link_level
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_cdp
+    kind: cdp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+    - aci_p01_dc3_vds
+  - name: aci_lab_lldp
+    kind: lldp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_mcp
+    kind: mcp
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_l2global
+    kind: l2_interface
+    used_by:
+    - aci_p01_intpolg_access
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  - name: aci_lab_lacp
+    kind: port_channel
+    used_by:
+    - aci_p01_intpolg_pc
+    - aci_p01_intpolg_vpc
+  fabric_vpc_pair:
+    name: VPC-Leafs-207-208
+    nodes:
+    - 207
+    - 208
+    note: Named on the Interface Wizard for VPC page as the vPC leaf pair.
+  common_tenant:
+    tenant: common
+    contracts:
+    - web-ltraci-2143
+    - mgmt-ltraci-2143
+    l3out: k8s
+    external_epg: k8s-epg
+    vrf: k8s_vrf
+    note: Shared objects in tenant common, used by the pod1 tenant but not created in these lab modules.

@@ -1,0 +1,40 @@
+# Illustrative Network-as-Code model for Cisco Live LTRDCN-2143 pod1.
+# Values taken from the published ACI Demo Guide pages on this site.
+# Generated v1 · 1 Dec 2026, 7:30 PM AEDT. Placeholders only — no lab passwords.
+# Documentation only; do not push this file to a fabric from this page.
+# Constructs not covered on the source page are marked 'not in this module'.
+# Module: Interface Wizard for VPC
+# Source: /aci-lab-guide/access-policies/interface-wizard-vpc/
+# Attachment chain:
+#   - vpc_207_208 / VPC-Leafs-207-208 (nodes 207–208) -> vpc_207_208_intprof (eth1/1) -> aci_p01_intpolg_vpc -> aci_p01_vmm_aep -> aci_p01_dc3_vds -> aci_p01_dynamic_vlanpool (150–199)
+module: Interface Wizard for VPC
+source_page: /aci-lab-guide/access-policies/interface-wizard-vpc/
+kind: access
+track: Access Policies (Physical)
+apic:
+  access_policies:
+    leaf_interface_profiles:
+    - name: vpc_207_208_intprof
+      selectors:
+      - name: eth1-1
+        policy_group: aci_p01_intpolg_vpc
+        port_blocks:
+        - from_card: 1
+          from_port: 1
+          to_port: 1
+    leaf_switch_profiles:
+    - name: vpc_207_208
+      selectors:
+      - name: leaves_207_208
+        node_blocks:
+        - from: 207
+          to: 208
+      interface_profiles:
+      - vpc_207_208_intprof
+wizard_fields:
+  Aggregation type: vPC
+  vPC leaf pair: VPC-Leafs-207-208
+  Interfaces: 1/1
+  Policy group: aci_p01_intpolg_vpc
+  note: Switch profile name in the published NaC example is vpc_207_208; the wizard field for the
+    pair is VPC-Leafs-207-208.
