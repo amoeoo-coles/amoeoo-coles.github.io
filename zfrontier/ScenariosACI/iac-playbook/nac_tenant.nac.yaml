@@ -1,0 +1,54 @@
+---
+apic:
+  tenants:
+    - name: Tenant_Prod
+      description: Deployed via Cisco Network-as-Code
+      vrfs:
+        - name: VRF_1
+        - name: VRF_2
+      bridge_domains:
+        - name: BD_1
+          vrf: VRF_1
+          subnets:
+            - ip: 192.168.10.254/24
+              primary_ip: true
+        - name: BD_2
+          vrf: VRF_1
+          subnets:
+            - ip: 192.168.20.254/24
+              primary_ip: true
+        - name: BD_3
+          vrf: VRF_2
+          subnets:
+            - ip: 172.20.0.254/25
+              primary_ip: true
+            - ip: 172.30.0.254/25
+              primary_ip: false
+      application_profiles:
+        - name: AP_1
+          endpoint_groups:
+            - name: EPG_1
+              bridge_domain: BD_1
+              physical_domains:
+                - PhysDom_Prod
+              static_ports:
+                - node_id: 101
+                  port: 1
+                  vlan: 101
+            - name: EPG_2
+              bridge_domain: BD_1
+            - name: EPG_3
+              bridge_domain: BD_2
+        - name: AP_2
+          endpoint_groups:
+            - name: EPG_4
+              bridge_domain: BD_2
+            - name: EPG_5
+              bridge_domain: BD_3
+              physical_domains:
+                - PhysDom_Prod
+              static_ports:
+                - node_id: 104
+                  port: 2
+                  vlan: 105
+
