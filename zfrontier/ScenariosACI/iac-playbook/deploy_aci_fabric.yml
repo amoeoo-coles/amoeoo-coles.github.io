@@ -1,0 +1,143 @@
+---
+- name: Deploy Cisco ACI Multi-VRF Tenant & Access Policies
+  hosts: apic
+  connection: local
+  gather_facts: false
+  vars_files:
+    - aci_topology_model.yaml
+
+  vars:
+    apic_creds: &apic_login
+      host: "{{ inventory_hostname }}"
+      username: "{{ apic_user }}"
+      password: "{{ apic_pass }}"
+      validate_certs: false
+
+  tasks:
+    # ---------------------------------------------------------
+    # 1. FABRIC ACCESS POLICIES (Missing Pieces Plumbing)
+    # ---------------------------------------------------------
+    - name: Create Static VLAN Pool
+      cisco.aci.aci_vlan_pool:
+        <<: *apic_login
+        pool: "{{ apic.fabric_access.vlan_pool.name }}"
+        pool_allocation_mode: "{{ apic.fabric_access.vlan_pool.alloc_mode }}"
+        state: present
+
+    - name: Add VLAN Encap Block
+      cisco.aci.aci_vlan_pool_encap_block:
+        <<: *apic_login
+        pool: "{{ apic.fabric_access.vlan_pool.name }}"
+        pool_allocation_mode: "{{ apic.fabric_access.vlan_pool.alloc_mode }}"
+        block_name: Prod_Block
+        block_start: 100
+        block_end: 199
+        state: present
+
+    - name: Create Physical Domain
+      cisco.aci.aci_domain:
+        <<: *apic_login
+        domain: "{{ apic.fabric_access.phys_domain.name }}"
+        domain_type: phys
+        state: present
+
+    - name: Bind VLAN Pool to Physical Domain
+      cisco.aci.aci_domain_to_vlan_pool:
+        <<: *apic_login
+        domain: "{{ apic.fabric_access.phys_domain.name }}"
+        domain_type: phys
+        pool: "{{ apic.fabric_access.vlan_pool.name }}"
+        pool_allocation_mode: "{{ apic.fabric_access.vlan_pool.alloc_mode }}"
+        state: present
+
+    # ---------------------------------------------------------
+    # 2. TENANT, VRFs, BRIDGE DOMAINS, AND SUBNETS
+    # ---------------------------------------------------------
+    - name: Create Tenant
+      cisco.aci.aci_tenant:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        description: "{{ apic.tenant.description }}"
+        state: present
+
+    - name: Create VRFs (VRF_1 and VRF_2)
+      cisco.aci.aci_vrf:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        vrf: "{{ item.name }}"
+        policy_control_enforcement_preference: "{{ item.policy_control_enforcement }}"
+        state: present
+      loop: "{{ apic.tenant.vrfs }}"
+
+    - name: Create Bridge Domains (BD_1, BD_2, BD_3)
+      cisco.aci.aci_bd:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        bd: "{{ item.name }}"
+        vrf: "{{ item.vrf }}"
+        enable_routing: "{{ item.unicast_routing }}"
+        arp_flooding: "{{ item.arp_flooding }}"
+        l2_unknown_unicast: "{{ item.l2_unknown_unicast }}"
+        state: present
+      loop: "{{ apic.tenant.bridge_domains }}"
+
+    - name: Create BD Subnets (Primary & Secondary Anycast Gateways)
+      cisco.aci.aci_bd_subnet:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        bd: "{{ item.0.name }}"
+        gateway: "{{ item.1.ip | ansible.utils.ipaddr('address') }}"
+        mask: "{{ item.1.ip | ansible.utils.ipaddr('prefix') }}"
+        scope: "{{ item.1.scope }}"
+        preferred: "{{ item.1.preferred }}"
+        state: present
+      loop: "{{ apic.tenant.bridge_domains | subelements('subnets') }}"
+
+    # ---------------------------------------------------------
+    # 3. APPLICATION PROFILES, EPGs, AND STATIC PATHS
+    # ---------------------------------------------------------
+    - name: Create Application Profiles
+      cisco.aci.aci_ap:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        ap: "{{ item.name }}"
+        state: present
+      loop: "{{ apic.tenant.application_profiles }}"
+
+    - name: Create EPGs and Link to BDs
+      cisco.aci.aci_epg:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        ap: "{{ item.0.name }}"
+        epg: "{{ item.1.name }}"
+        bd: "{{ item.1.bridge_domain }}"
+        state: present
+      loop: "{{ apic.tenant.application_profiles | subelements('epgs') }}"
+
+    - name: Associate EPGs to Physical Domain
+      cisco.aci.aci_epg_to_domain:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        ap: "{{ item.0.name }}"
+        epg: "{{ item.1.name }}"
+        domain: "{{ item.1.phys_domain }}"
+        domain_type: phys
+        state: present
+      loop: "{{ apic.tenant.application_profiles | subelements('epgs') }}"
+
+    - name: Bind Static Paths (Leaf 1 Eth1/1 -> EPG_1, Leaf 4 Eth1/2 -> EPG_5)
+      cisco.aci.aci_static_binding_to_epg:
+        <<: *apic_login
+        tenant: "{{ apic.tenant.name }}"
+        ap: "{{ item.0.name }}"
+        epg: "{{ item.1.name }}"
+        encap_id: "{{ item.2.encap.split('-')[1] }}"
+        deploy_immediacy: immediate
+        interface_mode: "{{ item.2.mode }}"
+        interface_type: switch_port
+        pod_id: 1
+        leafs: "{{ item.2.node_id }}"
+        interface: "{{ item.2.interface }}"
+        state: present
+      loop: "{{ apic.tenant.application_profiles | subelements('epgs') | subelements('static_paths', skip_missing=True) }}"
+

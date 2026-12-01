@@ -1,0 +1,122 @@
+---
+apic:
+  tenant:
+    name: Tenant_Prod
+    description: "Multi-VRF Production Tenant Architecture"
+
+    vrfs:
+      - name: VRF_1
+        policy_control_enforcement: enforced
+      - name: VRF_2
+        policy_control_enforcement: enforced
+
+    bridge_domains:
+      - name: BD_1
+        vrf: VRF_1
+        unicast_routing: true
+        arp_flooding: false
+        l2_unknown_unicast: proxy
+        subnets:
+          - ip: "192.168.10.254/24"
+            scope: ["private", "shared"] # 'shared' added for optional inter-VRF leaking
+            preferred: true
+
+      - name: BD_2
+        vrf: VRF_1
+        unicast_routing: true
+        arp_flooding: false
+        l2_unknown_unicast: proxy
+        subnets:
+          - ip: "192.168.20.254/24"
+            scope: ["private"]
+            preferred: true
+
+      - name: BD_3
+        vrf: VRF_2
+        unicast_routing: true
+        arp_flooding: false
+        l2_unknown_unicast: proxy
+        subnets:
+          - ip: "172.20.0.254/25"
+            scope: ["private", "shared"]
+            preferred: true
+          - ip: "172.30.0.254/25"
+            scope: ["private"]
+            preferred: false
+
+    application_profiles:
+      - name: AP_1
+        epgs:
+          - name: EPG_1
+            bridge_domain: BD_1
+            phys_domain: PhysDom_Prod
+            static_paths:
+              - node_id: 101
+                interface: "eth1/1"
+                encap: "vlan-101"
+                mode: "regular"
+            consumed_contracts:
+              - contract_name: Con_Web_App
+                contract_type: global # For VRF_1 <-> VRF_2 communication
+          - name: EPG_2
+            bridge_domain: BD_1
+            phys_domain: PhysDom_Prod
+          - name: EPG_3
+            bridge_domain: BD_2
+            phys_domain: PhysDom_Prod
+
+      - name: AP_2
+        epgs:
+          - name: EPG_4
+            bridge_domain: BD_2
+            phys_domain: PhysDom_Prod
+          - name: EPG_5
+            bridge_domain: BD_3
+            phys_domain: PhysDom_Prod
+            static_paths:
+              - node_id: 104
+                interface: "eth1/2"
+                encap: "vlan-105"
+                mode: "regular"
+            provided_contracts:
+              - contract_name: Con_Web_App
+                contract_type: global
+
+    contracts:
+      - name: Con_Web_App
+        scope: tenant # Required for Inter-VRF route leaking
+        subjects:
+          - name: Subj_HTTPS_ICMP
+            filter: Flt_Allow_Web_ICMP
+
+    filters:
+      - name: Flt_Allow_Web_ICMP
+        entries:
+          - name: HTTPS
+            ether_type: ip
+            protocol: tcp
+            dest_from_port: "443"
+            dest_to_port: "443"
+          - name: ICMP
+            ether_type: ip
+            protocol: icmp
+
+  fabric_access:
+    vlan_pool:
+      name: VLANPool_Prod
+      alloc_mode: static
+      ranges:
+        - from: "vlan-100"
+          to: "vlan-199"
+    phys_domain:
+      name: PhysDom_Prod
+    aaep:
+      name: AAEP_Prod_Servers
+    leaf_interfaces:
+      - leaf_node: 101
+        port: "1/1"
+        description: "Link to Srv1 (192.168.10.1)"
+      - leaf_node: 104
+        port: "1/2"
+        description: "Link to Srv2 (172.20.0.1)"
+
