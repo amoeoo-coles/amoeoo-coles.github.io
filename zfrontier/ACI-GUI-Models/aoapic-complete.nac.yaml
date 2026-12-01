@@ -1,0 +1,3068 @@
+# Network-as-Code (nac-aci data model, apic: root)
+# Environment: AOAPIC — complete ACI model
+# Source: Live read-only collection from the Cisco DevNet Always-On APIC sandbox (sandboxapicdc.cisco.com)
+# Collected: 01 Dec 2026 19:09:49 AEDT
+# Method: read-only aaaLogin + GET class/mo queries + aaaLogout
+# Built-in system-* interface policies are omitted. System tenants (common, infra, mgmt) are included.
+# SNMP communities and SNMPv3 users are omitted from the published files.
+---
+apic:
+  fabric_policies:
+    pod_policies:
+      date_time_policies:
+      - name: default
+        ntp_admin_state: true
+        ntp_auth_state: false
+        apic_ntp_server_state: false
+        apic_ntp_server_master_mode: false
+      - name: Date_Time_Policy_1
+        ntp_admin_state: true
+        ntp_auth_state: false
+        apic_ntp_server_state: false
+        apic_ntp_server_master_mode: false
+        ntp_servers:
+        - hostname_ip: 10.0.0.1
+          preferred: true
+          mgmt_epg: oob
+      snmp_policies:
+      - name: default
+        admin_state: true
+    date_time_format:
+      display_format: local
+      timezone: p0_UTC
+      show_offset: true
+    dns_policies:
+    - name: default
+    fabric_bgp_as: 65001
+    fabric_bgp_rr:
+    - id: 201
+      pod_id: 1
+    pod_profiles:
+    - name: default
+      selectors:
+      - name: default
+        type: all
+    pod_profile_name: default
+    config_exports:
+    - name: DailyAutoBackup
+      format: json
+      snapshot: true
+      scheduler: EveryEightHours
+    schedulers:
+    - name: EveryEightHours
+      recurring_windows:
+      - name: first
+        day: every-day
+        hour: 1
+        minute: 0
+      - name: third
+        day: every-day
+        hour: 17
+        minute: 0
+      - name: second
+        day: every-day
+        hour: 9
+        minute: 0
+    coop_group_policy: strict
+    ep_loop_protection:
+      action: bd-learn-disable
+      admin_state: false
+      detection_interval: 60
+      detection_multiplier: 4
+    global_settings:
+      domain_validation: true
+      enforce_subnet_check: true
+      opflex_authentication: false
+      disable_remote_endpoint_learn: false
+      overlapping_vlan_validation: true
+      remote_leaf_direct: true
+      reallocate_gipo: false
+    infra_dscp_translation_policy:
+      admin_state: false
+      control_plane: CS7
+      policy_plane: CS4
+      span: CS1
+      traceroute: CS2
+      level_1: EF
+      level_2: CS3
+      level_3: CS0
+      level_4: AF11
+      level_5: AF21
+      level_6: AF31
+    ip_aging: true
+    fabric_isis_redistribute_metric: 60
+    port_tracking:
+      admin_state: true
+      delay: 120
+      min_links: 0
+    rogue_ep_control:
+      admin_state: true
+      hold_interval: 1800
+      detection_interval: 30
+      detection_multiplier: 10
+  access_policies:
+    vlan_pools:
+    - name: Heroes_general_pool
+      allocation: static
+      ranges:
+      - from: 200
+        to: 299
+        allocation: inherit
+        role: external
+    - name: vlans-osp
+      allocation: static
+      ranges:
+      - from: 800
+        to: 899
+        allocation: inherit
+        role: external
+      - from: 100
+        to: 400
+        allocation: inherit
+        role: external
+    - name: SnV_general_pool
+      allocation: static
+      ranges:
+      - from: 100
+        to: 199
+        allocation: inherit
+        role: external
+    - name: J_TEST_VPOOL
+      allocation: dynamic
+      ranges:
+      - from: 1000
+        to: 2000
+        allocation: inherit
+        role: external
+    - name: Vlan1
+      allocation: static
+      ranges:
+      - from: 701
+        to: 710
+        allocation: static
+        role: external
+    - name: J_TEST_EDOM_POOL
+      allocation: static
+      ranges:
+      - from: 500
+        to: 600
+        allocation: inherit
+        role: external
+    - name: vlan2
+      allocation: static
+      ranges:
+      - from: 701
+        to: 710
+        allocation: static
+        role: external
+    - name: VLAN_Pool_1
+      allocation: dynamic
+      ranges:
+      - from: 10
+        to: 10
+        allocation: static
+        role: external
+    - name: cursor_t10_vlan_pool
+      allocation: static
+      description: cursor_t10_l3out
+      ranges:
+      - from: 3010
+        to: 3010
+        allocation: inherit
+        role: external
+    - name: Rad-Pool
+      allocation: static
+      ranges:
+      - from: 70
+        to: 90
+        allocation: inherit
+        role: external
+    - name: VMM-POOL
+      allocation: dynamic
+      ranges:
+      - from: 399
+        to: 499
+        allocation: inherit
+        role: external
+    - name: DMZ-100
+      allocation: static
+      ranges:
+      - from: 100
+        to: 100
+        allocation: inherit
+        role: external
+    - name: ServerVLANs
+      allocation: dynamic
+      ranges:
+      - from: 100
+        to: 200
+        allocation: inherit
+        role: external
+    physical_domains:
+    - name: SnV_phys
+      vlan_pool: SnV_general_pool
+      vlan_pool_allocation: static
+    - name: Heroes_phys
+      vlan_pool: Heroes_general_pool
+      vlan_pool_allocation: static
+    - name: doaim
+      vlan_pool: Vlan1
+      vlan_pool_allocation: static
+    - name: domain1
+      vlan_pool: vlan2
+      vlan_pool_allocation: static
+    - name: Physical_Server_1
+      vlan_pool: VLAN_Pool_1
+      vlan_pool_allocation: dynamic
+    - name: Rad_phy
+      vlan_pool: Rad-Pool
+      vlan_pool_allocation: static
+    - name: DMZ-Physical
+    - name: phys-osp
+      vlan_pool: vlans-osp
+      vlan_pool_allocation: static
+    - name: MyPhysDomain
+      vlan_pool: ServerVLANs
+      vlan_pool_allocation: dynamic
+    routed_domains:
+    - name: SnV_external_corporate
+    - name: Heroes_external_corporate
+    - name: J_TEST_EDOM
+      vlan_pool: J_TEST_EDOM_POOL
+      vlan_pool_allocation: static
+    - name: cursor_t10_l3dom
+      vlan_pool: cursor_t10_vlan_pool
+      vlan_pool_allocation: static
+    - name: L3_domain_1
+      vlan_pool: VLAN_Pool_1
+      vlan_pool_allocation: dynamic
+    aaeps:
+    - name: AAEP1
+      physical_domains:
+      - domain1
+      - doaim
+    - name: aep-osp
+      physical_domains:
+      - phys-osp
+    - name: DMZ-AAEP
+    - name: default
+    - name: AAEP_Policy_1
+      physical_domains:
+      - Physical_Server_1
+      routed_domains:
+      - L3_domain_1
+    - name: RAD_PC_VPC-AEP
+      physical_domains:
+      - Rad_phy
+    - name: Heroes_phys
+      physical_domains:
+      - Heroes_phys
+    - name: SnV_corporate_external
+      routed_domains:
+      - SnV_external_corporate
+    - name: SnV_phys
+      physical_domains:
+      - SnV_phys
+    - name: J_TEST_AEP
+    - name: J_TEST_EDOM_AEP
+      routed_domains:
+      - J_TEST_EDOM
+    - name: cursor_t10_aep
+      description: cursor_t10_l3out
+      routed_domains:
+      - cursor_t10_l3dom
+    - name: Heroes_corporate_external
+      routed_domains:
+      - Heroes_external_corporate
+    - name: AAEP
+      physical_domains:
+      - domain1
+      - doaim
+    leaf_interface_policy_groups:
+    - name: SnV_FI-1B
+      type: vpc
+      aaep: SnV_phys
+      port_channel_policy: lacp_active
+    - name: SnV_FI-1A
+      type: vpc
+      aaep: SnV_phys
+      port_channel_policy: lacp_active
+    - name: Heroes_FI-2A
+      type: vpc
+      aaep: Heroes_phys
+      port_channel_policy: lacp_active
+    - name: PC_27_28
+      type: pc
+      aaep: RAD_PC_VPC-AEP
+      cdp_policy: system-cdp-enabled
+      lldp_policy: system-lldp-enabled
+    - name: Rad_vpc_policy_29
+      type: vpc
+      aaep: RAD_PC_VPC-AEP
+      cdp_policy: system-cdp-enabled
+      lldp_policy: system-lldp-enabled
+    - name: VPC101-102
+      type: vpc
+      aaep: DMZ-AAEP
+      cdp_policy: DMZ-CDP
+      lldp_policy: DMZ-LLDP
+    - name: osp-n1
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: Heroes_FI-2B
+      type: vpc
+      aaep: Heroes_phys
+      port_channel_policy: lacp_active
+    - name: ESX-SRVR03
+      type: vpc
+      aaep: VIRTUAL-AEP
+      link_level_policy: system-link-level-10G-auto
+      cdp_policy: system-cdp-disabled
+      lldp_policy: system-lldp-enabled
+      port_channel_policy: system-mac-pinning-physical-nic-load
+    - name: ipg-osp
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp_active
+    - name: osp-n2
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: osp-n3
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: SnV_corporate_external
+      type: access
+      aaep: SnV_corporate_external
+    - name: Heroes_corporate_external
+      type: access
+      aaep: Heroes_corporate_external
+    - name: SnV_standard_access
+      type: access
+      aaep: SnV_phys
+    - name: leaf_access_port_policy_Group_1
+      type: access
+      cdp_policy: CDP_policy_1
+      lldp_policy: LLDP_Policy_1
+      mcp_policy: MCP_Policy_1
+      storm_control_policy: Storm_Conrtol_Policy_1
+    - name: Heroes_standard_access
+      type: access
+      aaep: Heroes_phys
+    - name: cursor_t10_l3out_ipg
+      type: access
+      aaep: cursor_t10_aep
+    - name: My10G_BPDU
+      type: access
+      link_level_policy: My10G_LLP
+      cdp_policy: myCDP
+      spanning_tree_policy: MySTP_BPDU
+    - name: et
+      type: access
+      aaep: AAEP1
+      lldp_policy: system-lldp-enabled
+    - name: DMZ-IPG
+      type: access
+      link_level_policy: DMZ-10G
+      cdp_policy: DMZ-CDP
+      lldp_policy: DMZ-LLDP
+    - name: My25G_BPDU
+      type: access
+      link_level_policy: My25G_LLP
+      cdp_policy: myCDP
+      spanning_tree_policy: MySTP_BPDU
+    leaf_interface_profiles:
+    - name: system-port-profile-node-101
+      selectors:
+      - name: system-port-selector-brkoutportgrp-system-breakout-10g-4x
+        policy_group: uni/infra/funcprof/brkoutportgrp-system-breakout-10g-4x
+        port_blocks:
+        - name: portblock1
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 1
+    - name: Heroes_FI-2B
+      selectors:
+      - name: ethernet1_17-20
+        policy_group: Heroes_FI-2B
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 17
+          to_module: 1
+          to_port: 20
+    - name: SnV_corporate_external
+      selectors:
+      - name: ethernet1_48
+        policy_group: SnV_corporate_external
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 48
+          to_module: 1
+          to_port: 48
+    - name: Eth-Prof
+      selectors:
+      - name: Eth
+        policy_group: et
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 39
+          to_module: 1
+          to_port: 39
+    - name: cursor_t10_leaf101_intprof
+      selectors:
+      - name: eth1_30
+        policy_group: cursor_t10_l3out_ipg
+        port_blocks:
+        - name: blk1
+          from_module: 1
+          from_port: 30
+          to_module: 1
+          to_port: 30
+    - name: SnV_phys_act_pass
+      selectors:
+      - name: ethernet1_2-4
+        policy_group: SnV_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 2
+          to_module: 1
+          to_port: 4
+    - name: SnV_server2
+      selectors:
+      - name: ethernet1_1
+        policy_group: SnV_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 1
+    - name: SnV_FI-1A
+      selectors:
+      - name: ethernet1_5-8
+        policy_group: SnV_FI-1A
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 5
+          to_module: 1
+          to_port: 8
+    - name: Leaf_Interface_Profile_1-5
+      selectors:
+      - name: Port_2
+        policy_group: leaf_access_port_policy_Group_1
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 2
+          to_module: 1
+          to_port: 2
+    - name: osp-n3
+      selectors:
+      - name: osp-n3
+        policy_group: osp-n3
+        port_blocks:
+        - name: blk-osp-n3
+          from_module: 1
+          from_port: 47
+          to_module: 1
+          to_port: 47
+    - name: osp-n2
+      selectors:
+      - name: osp-n2
+        policy_group: osp-n2
+        port_blocks:
+        - name: blk-osp-n2
+          from_module: 1
+          from_port: 46
+          to_module: 1
+          to_port: 46
+    - name: osp-n1
+      selectors:
+      - name: osp-n1
+        policy_group: osp-n1
+        port_blocks:
+        - name: blk-osp-n1
+          from_module: 1
+          from_port: 45
+          to_module: 1
+          to_port: 45
+    - name: 102_IPR
+    - name: 101_102_IPR
+    - name: DMZ-IntProfile
+      selectors:
+      - name: Ethernet1-10
+        policy_group: DMZ-IPG
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 10
+          to_module: 1
+          to_port: 10
+    - name: Heroes_server1
+      selectors:
+      - name: ethernet1_21
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 21
+          to_module: 1
+          to_port: 21
+    - name: 101_IPR
+    - name: MyLeaf_IP
+      selectors:
+      - name: eth1-12
+        policy_group: My10G_BPDU
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 12
+      - name: eth13-24
+        policy_group: My25G_BPDU
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 13
+          to_module: 1
+          to_port: 24
+    - name: Heroes_FI-2A
+      selectors:
+      - name: ethernet1_13-16
+        policy_group: Heroes_FI-2A
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 13
+          to_module: 1
+          to_port: 16
+    - name: Heroes_server2
+      selectors:
+      - name: ethernet1_21
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 21
+          to_module: 1
+          to_port: 21
+    - name: Heroes_phys_act_pass
+      selectors:
+      - name: ethernet1_22-24
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 22
+          to_module: 1
+          to_port: 24
+    - name: Heroes_corporate_external
+      selectors:
+      - name: ethernet1_47
+        policy_group: Heroes_corporate_external
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 47
+          to_module: 1
+          to_port: 47
+    - name: LF101_27_28
+      selectors:
+      - name: PC_27_28
+        policy_group: PC_27_28
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 27
+          to_module: 1
+          to_port: 27
+        - name: block3
+          from_module: 1
+          from_port: 28
+          to_module: 1
+          to_port: 28
+    - name: VPC101-102
+      selectors:
+      - name: eth1-15
+        policy_group: VPC101-102
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 25
+          to_module: 1
+          to_port: 25
+    - name: Rad_VPC_29
+      selectors:
+      - name: '29'
+        policy_group: Rad_vpc_policy_29
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 29
+          to_module: 1
+          to_port: 29
+    leaf_switch_profiles:
+    - name: leaf_2
+      interface_profiles:
+      - Heroes_server2
+      - SnV_server2
+      selectors:
+      - name: leaf_2
+        node_blocks:
+        - name: 9ebfdd3979c07bcf
+          from: 102
+          to: 102
+    - name: 101_102_SP
+      interface_profiles:
+      - 101_102_IPR
+      selectors:
+      - name: 101_102_SP
+        node_blocks:
+        - name: 1c6a64ee9468d10b
+          from: 101
+          to: 102
+    - name: leafs_1-2
+      interface_profiles:
+      - SnV_FI-1B
+      - Heroes_FI-2B
+      - SnV_FI-1A
+      - Heroes_corporate_external
+      - SnV_phys_act_pass
+      - Heroes_FI-2A
+      - SnV_corporate_external
+      - Heroes_phys_act_pass
+      - Rad_VPC_29
+      selectors:
+      - name: leafs_1-2
+        node_blocks:
+        - name: 50b60d7cf265710f
+          from: 101
+          to: 102
+    - name: 102_SP
+      interface_profiles:
+      - 102_IPR
+      selectors:
+      - name: 102_SP
+        node_blocks:
+        - name: 829c5dfb656e851e
+          from: 102
+          to: 102
+    - name: leaf_1
+      interface_profiles:
+      - Heroes_server1
+      - Eth-Prof
+      - LF101_27_28
+      selectors:
+      - name: leaf_1
+        node_blocks:
+        - name: b235d75799f7d020
+          from: 101
+          to: 101
+    - name: cursor_t10_leaf101_swprof
+      interface_profiles:
+      - cursor_t10_leaf101_intprof
+      selectors:
+      - name: leaf101
+        node_blocks:
+        - name: blk1
+          from: 101
+          to: 101
+    - name: system-node-profile-101
+      interface_profiles:
+      - system-port-profile-node-101
+      selectors:
+      - name: system-leaf-selector-101
+        node_blocks:
+        - name: system-node-101
+          from: 101
+          to: 101
+    - name: DMZ-SwProfile
+      interface_profiles:
+      - DMZ-IntProfile
+      selectors:
+      - name: Leaf101
+        node_blocks:
+        - name: f1e19877e7a584b1
+          from: 101
+          to: 101
+    - name: MyLeaf_LP_101_102
+      selectors:
+      - name: Leaf101-102
+        node_blocks:
+        - name: c7098376b2f9a352
+          from: 101
+          to: 102
+    - name: 101_SP
+      interface_profiles:
+      - 101_IPR
+      selectors:
+      - name: 101_SP
+        node_blocks:
+        - name: b4f468d70ec6bbb2
+          from: 101
+          to: 101
+    - name: osp-leafpair
+      interface_profiles:
+      - osp-n1
+      - osp-n2
+      selectors:
+      - name: leaf-101
+        node_blocks:
+        - name: node-101
+          from: 101
+          to: 101
+      - name: leaf-102
+        node_blocks:
+        - name: node-102
+          from: 102
+          to: 102
+    interface_policies:
+      cdp_policies:
+      - name: default
+        admin_state: false
+      - name: myCDP
+        admin_state: true
+      - name: CDP_policy_1
+        admin_state: true
+      - name: DMZ-CDP
+        admin_state: true
+      lldp_policies:
+      - name: default
+        admin_rx_state: true
+        admin_tx_state: true
+      - name: LLDP_Policy_1
+        admin_rx_state: true
+        admin_tx_state: true
+      - name: DMZ-LLDP
+        admin_rx_state: true
+        admin_tx_state: true
+      link_level_policies:
+      - name: My10G_LLP
+        speed: 10G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: DMZ-10G
+        speed: 10G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: My25G_LLP
+        speed: 25G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: default
+        speed: inherit
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: Link_Level_Policy_1
+        speed: inherit
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      port_channel_policies:
+      - name: lacp_active
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: true
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: false
+      - name: LACP_Policy_1
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: true
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: true
+      - name: lacp-active
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: false
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: false
+    switch_policies:
+      vpc_policies:
+      - name: leafs_1-2
+        peer_dead_interval: 200
+    mcp:
+      admin_state: true
+      per_vlan: true
+      initial_delay: 180
+      loop_detection: 3
+      action: true
+      frequency_sec: 2
+      frequency_msec: 0
+  node_policies:
+    nodes:
+    - id: 101
+      pod: 1
+      role: leaf
+      name: leaf-1
+      serial_number: TEP-1-101
+    - id: 102
+      pod: 1
+      role: leaf
+      name: leaf-2
+      serial_number: TEP-1-102
+    - id: 201
+      pod: 1
+      role: spine
+      name: spine-1
+      serial_number: TEP-1-103
+    vpc_groups:
+      mode: explicit
+      groups:
+      - name: leafs_1-2
+        id: 12
+        switch_1: 101
+        switch_2: 102
+        policy: leafs_1-2
+  pods:
+  - id: 1
+    tep_pool: 10.0.0.0/16
+  interface_policies:
+    nodes:
+    - id: 101
+      interfaces:
+      - module: 1
+        port: 1
+        policy_group: uni/infra/funcprof/brkoutportgrp-system-breakout-10g-4x
+      - module: 1
+        port: 2
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 3
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 4
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 5
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 6
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 7
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 8
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 10
+        policy_group: DMZ-IPG
+      - module: 1
+        port: 13
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 14
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 15
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 16
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 17
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 18
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 19
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 20
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 21
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 22
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 23
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 24
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 27
+        policy_group: PC_27_28
+      - module: 1
+        port: 28
+        policy_group: PC_27_28
+      - module: 1
+        port: 29
+        policy_group: Rad_vpc_policy_29
+      - module: 1
+        port: 30
+        policy_group: cursor_t10_l3out_ipg
+      - module: 1
+        port: 39
+        policy_group: et
+      - module: 1
+        port: 45
+        policy_group: osp-n1
+      - module: 1
+        port: 46
+        policy_group: osp-n2
+      - module: 1
+        port: 47
+        policy_group: Heroes_corporate_external
+      - module: 1
+        port: 48
+        policy_group: SnV_corporate_external
+    - id: 102
+      interfaces:
+      - module: 1
+        port: 1
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 2
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 3
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 4
+        policy_group: SnV_standard_access
+      - module: 1
+        port: 5
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 6
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 7
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 8
+        policy_group: SnV_FI-1A
+      - module: 1
+        port: 13
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 14
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 15
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 16
+        policy_group: Heroes_FI-2A
+      - module: 1
+        port: 17
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 18
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 19
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 20
+        policy_group: Heroes_FI-2B
+      - module: 1
+        port: 21
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 22
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 23
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 24
+        policy_group: Heroes_standard_access
+      - module: 1
+        port: 29
+        policy_group: Rad_vpc_policy_29
+      - module: 1
+        port: 45
+        policy_group: osp-n1
+      - module: 1
+        port: 46
+        policy_group: osp-n2
+      - module: 1
+        port: 47
+        policy_group: Heroes_corporate_external
+      - module: 1
+        port: 48
+        policy_group: SnV_corporate_external
+  tenants:
+  - name: common
+    vrfs:
+    - name: copy
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    - name: default
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: default
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: default
+      endpoint_groups:
+      - name: Mohan_AppEPG
+        bridge_domain: default
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        qos_class: level3
+    l3outs:
+    - name: default
+      export_route_control: true
+      import_route_control: false
+    - name: cursor_t10_l3out
+      description: Shared L3out for cursor_tenant_10 - leaf-101 eth1/30 routed, static 0.0.0.0/0
+      vrf: default
+      export_route_control: true
+      import_route_control: false
+      domain: cursor_t10_l3dom
+      node_profiles:
+      - name: cursor_t10_np
+        nodes:
+        - node_id: 101
+          router_id: 10.255.10.101
+          router_id_as_loopback: false
+          static_routes:
+          - prefix: 0.0.0.0/0
+            preference: 1
+            description: default via external router
+            next_hops:
+            - ip: 10.250.110.2
+              type: prefix
+              preference: 1
+        interface_profiles:
+        - name: cursor_t10_ifp
+          interfaces:
+          - ip: 10.250.110.1/30
+            mac: 00:22:BD:F8:19:FF
+            mtu: 9000
+            description: to external router cursor-ext-rtr 10.250.110.2
+            pod_id: 1
+            node_id: 101
+            module: 1
+            port: 30
+      external_endpoint_groups:
+      - name: cursor_t10_ext_epg
+        description: Everything outside (0.0.0.0/0), shared to cursor_tenant_10
+        preferred_group: false
+        qos_class: level3
+        subnets:
+        - prefix: 0.0.0.0/0
+          export_route_control: false
+          import_route_control: false
+          import_security: true
+          shared_route_control: true
+          shared_security: true
+        contracts:
+          providers:
+          - cursor_t10_l3out_ct
+    contracts:
+    - name: default
+      scope: context
+      subjects:
+      - name: default
+        reverse_filter_ports: true
+        filters:
+        - filter: default
+          action: permit
+          log: false
+          no_stats: false
+    - name: cursor_t10_l3out_ct
+      description: Shared L3out contract - provided by cursor_t10_ext_epg, exported to cursor_tenant_10
+      scope: global
+      subjects:
+      - name: cursor_t10_l3out_subj
+        reverse_filter_ports: true
+        filters:
+        - filter: cursor_t10_l3out_flt
+          action: permit
+          log: false
+          no_stats: false
+    - name: power_up
+      scope: context
+      subjects:
+      - name: app_ports
+        reverse_filter_ports: true
+        filters:
+        - filter: power_up
+          action: permit
+          log: false
+          no_stats: false
+    - name: sql
+      scope: application-profile
+      subjects:
+      - name: sql-server
+        reverse_filter_ports: true
+        filters:
+        - filter: sql_server
+          action: permit
+          log: false
+          no_stats: false
+      - name: sql-browser
+        reverse_filter_ports: true
+        filters:
+        - filter: sql_browser
+          action: permit
+          log: false
+          no_stats: false
+    - name: web
+      scope: context
+      subjects:
+      - name: http
+        reverse_filter_ports: true
+        filters:
+        - filter: http
+          action: permit
+          log: false
+          no_stats: false
+      - name: https
+        reverse_filter_ports: true
+        filters:
+        - filter: https
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: icmp
+      entries:
+      - name: icmp
+        ethertype: ip
+        protocol: icmp
+    - name: arp
+      entries:
+      - name: arp
+        ethertype: arp
+    - name: http
+      entries:
+      - name: tcp-80
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 80
+        destination_to_port: 80
+        stateful: false
+    - name: est
+      entries:
+      - name: est
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 0
+        destination_to_port: 0
+        stateful: false
+    - name: default
+      entries:
+      - name: default
+        ethertype: unspecified
+    - name: sql_server
+      entries:
+      - name: tcp-1433
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 1433
+        destination_to_port: 1433
+        stateful: false
+    - name: sql_browser
+      entries:
+      - name: udp-1434
+        ethertype: ip
+        protocol: udp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 1434
+        destination_to_port: 1434
+    - name: cursor_t10_l3out_flt
+      description: external to cursor_tenant_10 web (tcp/80, tcp/443, icmp)
+      entries:
+      - name: tcp-80
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 80
+        destination_to_port: 80
+        stateful: false
+      - name: tcp-443
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 443
+        destination_to_port: 443
+        stateful: false
+      - name: icmp
+        ethertype: ip
+        protocol: icmp
+    - name: power_up
+      entries:
+      - name: tcp_9001-9002
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 9001
+        destination_to_port: 9002
+        stateful: false
+    - name: https
+      entries:
+      - name: tcp-443
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 443
+        destination_to_port: 443
+        stateful: false
+  - name: infra
+    vrfs:
+    - name: ave-ctrl
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    - name: overlay-1
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: ave-ctrl
+      vrf: ave-ctrl
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: default
+      vrf: overlay-1
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.0.0.30/27
+        public: false
+        private: true
+        shared: false
+        primary_ip: true
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: true
+    application_profiles:
+    - name: access
+      endpoint_groups:
+      - name: default
+        bridge_domain: default
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+    - name: ave-ctrl
+      endpoint_groups:
+      - name: ave-ctrl
+        bridge_domain: ave-ctrl
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: mgmt
+    vrfs:
+    - name: inb
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    - name: oob
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: inb
+      vrf: inb
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+  - name: cursor_tenant_10
+    description: cursor_tenant_10 - Web/App/DB with shared common L3out cursor_t10_l3out (NaC + Ansible via NetBox pipeline)
+    vrfs:
+    - name: cursor10_vrf
+      description: Tenant VRF - external access only via shared common L3out
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: cursor10_app_bd
+      description: App/DB tier - advertised + shared to common L3out
+      vrf: cursor10_vrf
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.250.102.1/24
+        description: App/DB tier - advertised + shared to common L3out
+        public: true
+        private: false
+        shared: true
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    - name: cursor10_web_bd
+      description: Web tier - advertised + shared to common L3out
+      vrf: cursor10_vrf
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.250.101.1/24
+        description: Web tier - advertised + shared to common L3out
+        public: true
+        private: false
+        shared: true
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: cursor10_ap
+      description: Three-tier application (web app db)
+      endpoint_groups:
+      - name: web
+        description: Web servers - reached from external via shared common L3out
+        bridge_domain: cursor10_web_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          consumers:
+          - cursor10_web_to_app
+      - name: db
+        description: DB servers - reached from app
+        bridge_domain: cursor10_app_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - cursor10_app_to_db
+      - name: app
+        description: App servers - reached from web
+        bridge_domain: cursor10_app_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - cursor10_web_to_app
+          consumers:
+          - cursor10_app_to_db
+    contracts:
+    - name: cursor10_web_to_app
+      scope: context
+      subjects:
+      - name: web_to_app_subj
+        reverse_filter_ports: true
+        filters:
+        - filter: cursor10_web_to_app_flt
+          action: permit
+          log: false
+          no_stats: false
+    - name: cursor10_app_to_db
+      scope: context
+      subjects:
+      - name: app_to_db_subj
+        reverse_filter_ports: true
+        filters:
+        - filter: cursor10_app_to_db_flt
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: cursor10_web_to_app_flt
+      description: web to app (tcp/8080, tcp/8443)
+      entries:
+      - name: tcp-8080
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 8080
+        destination_to_port: 8080
+        stateful: false
+      - name: tcp-8443
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 8443
+        destination_to_port: 8443
+        stateful: false
+    - name: cursor10_app_to_db_flt
+      description: app to db (tcp/3306, tcp/5432)
+      entries:
+      - name: tcp-3306
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 3306
+        destination_to_port: 3306
+        stateful: false
+      - name: tcp-5432
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 5432
+        destination_to_port: 5432
+        stateful: false
+  - name: DEV
+    vrfs:
+    - name: DEV-VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: DEV-WEB-BD
+      description: Dev Web Bridge Domain
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: DEV-DB-BD
+      description: Dev Database Bridge Domain
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: 10.1.200.0_24
+      vrf: DEV-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: 10.1.201.0_24
+      vrf: DEV-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.1.201.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    - name: 10.1.255.0_24
+      vrf: DEV-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.1.255.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: DEV-APP
+      description: Dev Application Profile
+      endpoint_groups:
+      - name: FRONTEND
+        description: Dev Frontend EPG
+        bridge_domain: DEV-WEB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: BACKEND
+        description: Dev Backend EPG
+        bridge_domain: DEV-WEB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: DATABASE
+        description: Dev Database EPG
+        bridge_domain: DEV-DB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+    - name: VLANS
+      endpoint_groups:
+      - name: VLAN1201
+        bridge_domain: 10.1.201.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: VLAN1200
+        bridge_domain: 10.1.200.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: DMZ
+    vrfs:
+    - name: DMZ-VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: DMZ-BD
+      vrf: DMZ-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.10.153.1/27
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: DMZ-AP
+      endpoint_groups:
+      - name: EPG-DMZ-APP
+        bridge_domain: DMZ-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - DMZ-Physical
+        static_ports:
+        - vlan: 101
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          module: 1
+          port: 10
+  - name: Heroes
+    vrfs:
+    - name: Heroes_Only
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: Hero_Land
+      vrf: Heroes_Only
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.1.120.1/22
+        public: true
+        private: false
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+      - ip: 192.168.120.1/22
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: Save_The_Planet
+      endpoint_groups:
+      - name: web
+        bridge_domain: Hero_Land
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Heroes_phys
+        static_ports:
+        - vlan: 200
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2A
+        - vlan: 200
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2B
+        contracts:
+          providers:
+          - web
+          consumers:
+          - sql
+      - name: db
+        bridge_domain: Hero_Land
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Heroes_phys
+        static_ports:
+        - vlan: 202
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2A
+        - vlan: 202
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2B
+        contracts:
+          providers:
+          - sql
+      - name: app
+        bridge_domain: Hero_Land
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Heroes_phys
+        static_ports:
+        - vlan: 201
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2A
+        - vlan: 201
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: Heroes_FI-2B
+        contracts:
+          providers:
+          - power_up
+          consumers:
+          - sql
+      - name: Web
+        bridge_domain: Hero_Land
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        qos_class: level3
+    - name: Power_Up
+    l3outs:
+    - name: Heroes_external_corporate
+      vrf: Heroes_Only
+      export_route_control: true
+      import_route_control: false
+      domain: Heroes_external_corporate
+      node_profiles:
+      - name: borderleaf_1_corporate
+        nodes:
+        - node_id: 101
+          router_id: 10.1.100.1
+          router_id_as_loopback: true
+          static_routes:
+          - prefix: 0.0.0.0/0
+            preference: 1
+            next_hops:
+            - ip: 10.1.200.0
+              type: prefix
+              preference: 0
+        interface_profiles:
+        - name: borderleaf_1
+          interfaces:
+          - ip: 10.1.200.1/31
+            mac: 00:22:BD:F8:19:FF
+            mtu: inherit
+            pod_id: 1
+            node_id: 101
+            module: 1
+            port: 47
+      - name: borderleaf_2_corporate
+        nodes:
+        - node_id: 102
+          router_id: 10.1.100.2
+          router_id_as_loopback: true
+          static_routes:
+          - prefix: 0.0.0.0/0
+            preference: 1
+            next_hops:
+            - ip: 10.1.2.2
+              type: prefix
+              preference: 0
+        interface_profiles:
+        - name: borderleaf_2
+          interfaces:
+          - ip: 10.1.200.3/31
+            mac: 00:22:BD:F8:19:FF
+            mtu: inherit
+            pod_id: 1
+            node_id: 102
+            module: 1
+            port: 47
+      external_endpoint_groups:
+      - name: Heroes_default
+        preferred_group: false
+        subnets:
+        - prefix: 0.0.0.0/0
+          export_route_control: false
+          import_route_control: false
+          import_security: true
+          shared_route_control: false
+          shared_security: false
+        contracts:
+          consumers:
+          - web
+          - power_up
+    - name: l3outDN
+      vrf: Heroes_Only
+      export_route_control: true
+      import_route_control: false
+      domain: Heroes_external_corporate
+      node_profiles:
+      - name: l3outDN_nodeProfile
+        nodes:
+        - node_id: 101
+          router_id: 10.1.100.1
+          router_id_as_loopback: false
+        interface_profiles:
+        - name: l3outDN_interfaceProfile
+          interfaces:
+          - ip: 4.4.4.4/29
+            mac: 00:22:BD:F8:19:FF
+            mtu: inherit
+            pod_id: 1
+            node_id: 101
+            module: 1
+            port: 3
+    contracts:
+    - name: anyy
+      scope: context
+      subjects:
+      - name: any
+        reverse_filter_ports: true
+        filters:
+        - filter: ip
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: ip
+      entries:
+      - name: ip
+        ethertype: ip
+        protocol: unspecified
+  - name: HUNT0012
+    description: This tenant is created by terraform
+  - name: J_TEST_TENANT
+    vrfs:
+    - name: J_TEST_VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    l3outs:
+    - name: J_TEST_L3OUT
+      vrf: J_TEST_VRF
+      export_route_control: true
+      import_route_control: false
+      domain: J_TEST_EDOM
+      node_profiles:
+      - name: J_TEST_L3OUT_nodeProfile
+        nodes:
+        - node_id: 101
+          router_id: 1.1.1.1
+          router_id_as_loopback: true
+        interface_profiles:
+        - name: J_TEST_L3OUT_interfaceProfile
+          interfaces:
+          - ip: 10.100.100.1/30
+            mac: 00:22:BD:F8:19:FF
+            mtu: inherit
+            pod_id: 1
+            node_id: 101
+            module: 1
+            port: 1
+      external_endpoint_groups:
+      - name: J_TEST_EEPG
+        preferred_group: false
+        subnets:
+        - prefix: 0.0.0.0/0
+          export_route_control: false
+          import_route_control: false
+          import_security: true
+          shared_route_control: false
+          shared_security: false
+        contracts:
+          providers:
+          - default
+          consumers:
+          - default
+  - name: MGMT
+    vrfs:
+    - name: MGMT
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: BD_2
+      vrf: MGMT
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.10.2.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: MGMT_AP
+      endpoint_groups:
+      - name: EPG_2
+        bridge_domain: BD_2
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        qos_class: level3
+        physical_domains:
+        - domain1
+  - name: Niyi_Lab_Tenant
+    description: Created by Ansible
+    vrfs:
+    - name: Niyi_VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: Niyi_BD
+      vrf: Niyi_VRF
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: Niyi_AP
+      endpoint_groups:
+      - name: Web_EPG
+        bridge_domain: Niyi_BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: oneaciapp
+    description: Try ACI tool demo at https://oneaciapp.talapupa.com
+  - name: osp
+    vrfs:
+    - name: osp-vrf
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    application_profiles:
+    - name: vm-networks
+  - name: PRD
+    vrfs:
+    - name: PRD-VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    - name: PRD2-VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: 10.2.200.0_24
+      vrf: PRD-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.2.200.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    - name: 10.2.201.0_24
+      vrf: PRD2-VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.2.201.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: VLANS
+      endpoint_groups:
+      - name: VLAN2200-SRV
+        bridge_domain: 10.2.200.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: VLAN2200-SRV-DB
+        bridge_domain: 10.2.200.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: VLAN2200-SRV-APP
+        bridge_domain: 10.2.200.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: VLAN2200-SRV-WEB
+        bridge_domain: 10.2.200.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: VLAN2201
+        bridge_domain: 10.2.201.0_24
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: PROD
+    description: Production Tenant
+    bridge_domains:
+    - name: WEB-BD
+      description: Web Bridge Domain
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: DB-BD
+      description: Database Bridge Domain
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: WEB-APP
+      description: Web Application Profile
+      endpoint_groups:
+      - name: FRONTEND
+        description: Frontend EPG
+        bridge_domain: WEB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: BACKEND
+        description: Backend EPG
+        bridge_domain: WEB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+    - name: DB-APP
+      description: Database Application Profile
+      endpoint_groups:
+      - name: DATABASE
+        description: Database EPG
+        bridge_domain: DB-BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: RAD-TN
+    vrfs:
+    - name: RAD-VRF1
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: RadBD1
+      vrf: RAD-VRF1
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.10.10.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: RAD_App
+      endpoint_groups:
+      - name: Rad_EPG1
+        bridge_domain: RadBD1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Rad_phy
+      - name: Rad_EPG2
+        bridge_domain: RadBD1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: RJIO
+    vrfs:
+    - name: RJIO_DATA_VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: RJIO_DATA_BD
+      vrf: RJIO_DATA_VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: RJIO_1
+      endpoint_groups:
+      - name: RJIO_DATA
+        bridge_domain: RJIO_DATA_BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: ROR
+    description: ROR Tenant
+    vrfs:
+    - name: ROR_VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: ROR_WEB_BD
+      vrf: ROR_VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 3fff:cb:0:71::1/64
+        description: WEB IPv6 Subnet
+        public: true
+        private: false
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+      - ip: 203.0.113.1/24
+        description: WEB IPv4 Subnet
+        public: true
+        private: false
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+    - name: ROR_DB_BD
+      vrf: ROR_VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.33.6.1/24
+        description: MYSQL IPv4 Subnet
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false
+      - ip: fd00:a:17:6::1/64
+        description: MYSQL IPv6 Subnet
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: ROR_WEB_AP
+      endpoint_groups:
+      - name: ROR_DB_EPG
+        bridge_domain: ROR_DB_BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - DB_TO_WEB
+      - name: ROR_WEB_EPG
+        bridge_domain: ROR_WEB_BD
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - WEB_TO_OUTSIDE
+          consumers:
+          - DB_TO_WEB
+    contracts:
+    - name: DB_TO_WEB
+      scope: context
+      subjects:
+      - name: DB_MYSQL_SSH
+        description: MySQL and SSH
+        reverse_filter_ports: true
+        filters:
+        - filter: SSH_Filt
+          action: permit
+          log: false
+          no_stats: false
+        - filter: MYSQL_Filt
+          action: permit
+          log: false
+          no_stats: false
+    - name: ALLOW_ICMP_Ct
+      scope: context
+      subjects:
+      - name: ICMP
+        reverse_filter_ports: true
+        filters:
+        - filter: ICMP_Filt
+          action: permit
+          log: false
+          no_stats: false
+    - name: WEB_TO_OUTSIDE
+      scope: context
+      subjects:
+      - name: HTTP_HTTPS_ACCESS
+        reverse_filter_ports: true
+        filters:
+        - filter: WEB_Filt
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: SSH_Filt
+      entries:
+      - name: SSH_IPv4
+        ethertype: ipv4
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 22
+        destination_to_port: 22
+        stateful: false
+      - name: SSH_IPv6
+        ethertype: ipv6
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 22
+        destination_to_port: 22
+        stateful: false
+    - name: MYSQL_Filt
+      entries:
+      - name: MYSQL_IPv6
+        ethertype: ipv6
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 3306
+        destination_to_port: 3306
+        stateful: false
+      - name: MYSQL_IPv4
+        ethertype: ipv4
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 3306
+        destination_to_port: 3306
+        stateful: false
+    - name: WEB_Filt
+      entries:
+      - name: HTTP_IPv4
+        ethertype: ipv4
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 80
+        destination_to_port: 80
+        stateful: false
+      - name: HTTPS_IPv4
+        ethertype: ipv4
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 443
+        destination_to_port: 443
+        stateful: false
+      - name: HTTPS_IPv6
+        ethertype: ipv6
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 443
+        destination_to_port: 443
+        stateful: false
+      - name: HTTP_IPv6
+        ethertype: ipv6
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 80
+        destination_to_port: 80
+        stateful: false
+    - name: ICMP_Filt
+      entries:
+      - name: ICMPv6
+        ethertype: ipv6
+        protocol: icmpv6
+      - name: ICMP
+        ethertype: ip
+        protocol: icmp
+  - name: SnV
+    vrfs:
+    - name: Superverse
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: antigravity
+      vrf: Superverse
+      arp_flooding: false
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.2.10.1/23
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: Rescue
+      endpoint_groups:
+      - name: Web
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 123
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          module: 1
+          port: 10
+        - vlan: 123
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        - vlan: 123
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        contracts:
+          providers:
+          - web
+          consumers:
+          - database
+      - name: Database
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 124
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 124
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        contracts:
+          providers:
+          - database
+    - name: Chaos
+      endpoint_groups:
+      - name: Web
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 125
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 125
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        - vlan: 125
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          module: 1
+          port: 10
+        contracts:
+          providers:
+          - web
+          consumers:
+          - database
+      - name: Database
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 126
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 126
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        contracts:
+          providers:
+          - database
+    - name: Evolution_X
+      endpoint_groups:
+      - name: Database
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 122
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 122
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        contracts:
+          providers:
+          - database
+      - name: Web
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 121
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          module: 1
+          port: 10
+        - vlan: 121
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 121
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        contracts:
+          providers:
+          - web
+          consumers:
+          - database
+    - name: Power_Up
+      endpoint_groups:
+      - name: Web
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 127
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        - vlan: 127
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        - vlan: 127
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          module: 1
+          port: 10
+        contracts:
+          providers:
+          - web
+          consumers:
+          - database
+      - name: Database
+        bridge_domain: antigravity
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - SnV_phys
+        static_ports:
+        - vlan: 128
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1B
+        - vlan: 128
+          deployment_immediacy: lazy
+          mode: regular
+          pod_id: 1
+          node_id: 101
+          node2_id: 102
+          channel: SnV_FI-1A
+        contracts:
+          providers:
+          - database
+    contracts:
+    - name: database
+      scope: application-profile
+      subjects:
+      - name: sql
+        reverse_filter_ports: true
+        filters:
+        - filter: sql
+          action: permit
+          log: false
+          no_stats: false
+    - name: web
+      scope: context
+      subjects:
+      - name: http
+        reverse_filter_ports: true
+        filters:
+        - filter: http
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: sql
+      entries:
+      - name: tcp-1433
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 1433
+        destination_to_port: 1433
+        stateful: false
+    - name: http
+      entries:
+      - name: tcp-80
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 80
+        destination_to_port: 80
+        stateful: false
+  - name: suar
+    description: Suar Tenant
+    vrfs:
+    - name: suar-vrf
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: suar-bd
+      description: Suar Bridge Domain
+      vrf: suar-vrf
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: suar-app
+      description: Suar App Profile
+      endpoint_groups:
+      - name: suar-epg-1
+        description: Suar EPG 1
+        bridge_domain: suar-bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: suar-epg-2
+        description: Suar EPG 2
+        bridge_domain: suar-bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: suar-epg-3
+        description: Suar EPG 3
+        bridge_domain: suar-bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+  - name: Tenent_1
+    vrfs:
+    - name: VRF_1
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    - name: VRF_2
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: BD_1
+      vrf: VRF_2
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    - name: BD-2
+      vrf: VRF_2
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+    application_profiles:
+    - name: Application_Profile_1
+      endpoint_groups:
+      - name: EPG_1
+        bridge_domain: BD_1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Physical_Server_1
+      - name: EPG_3
+        bridge_domain: BD_1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Physical_Server_1
+      - name: EPG_2
+        bridge_domain: BD_1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        physical_domains:
+        - Physical_Server_1
+      - name: L3out_EPG
+        bridge_domain: BD_1
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        qos_class: level3
+    - name: Application_Profile_2
+      endpoint_groups:
+      - name: EPG-B
+        bridge_domain: BD-2
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+      - name: EPG-A
+        bridge_domain: BD-2
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+    l3outs:
+    - name: L3Out_Policy_1
+      vrf: VRF_2
+      export_route_control: true
+      import_route_control: false
+      domain: L3_domain_1
+      node_profiles:
+      - name: L3Out_Policy_1_nodeProfile
+        nodes:
+        - node_id: 101
+          router_id: 1.1.1.1
+          router_id_as_loopback: true
+        interface_profiles:
+        - name: L3Out_Policy_1_interfaceProfile
+          interfaces:
+          - ip: 10.1.1.1/30
+            mac: 00:22:BD:F8:19:FF
+            mtu: inherit
+            pod_id: 1
+            node_id: 101
+            module: 1
+            port: 10
+      external_endpoint_groups:
+      - name: External_EPG_1
+        preferred_group: false
+        subnets:
+        - prefix: 0.0.0.0/0
+          export_route_control: false
+          import_route_control: false
+          import_security: true
+          shared_route_control: false
+          shared_security: false
+  - name: terraform_tenant
+    description: This tenant is created by terraform
+    vrfs:
+    - name: TEST_VRF
+      description: VRF Created Using Terraform
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+  - name: terraform_tenant_DT
+    description: This tenant is created by terraform
+  - name: Test-Tenant
+  - name: TST
+    application_profiles:
+    - name: VLANS
+  - name: VISHAL_LAB
+    description: My First ACI Tenant
+    vrfs:
+    - name: VISHAL_VRF
+      description: My First ACI VRF
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: VISHAL_BD
+      description: My First Bridge Domain
+      vrf: VISHAL_VRF
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: proxy
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 192.168.10.1/24
+        public: false
+        private: true
+        shared: false
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: false
+        no_default_gateway: false
+        igmp_querier: false

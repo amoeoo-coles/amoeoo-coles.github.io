@@ -1,0 +1,720 @@
+# Network-as-Code (nac-aci data model, apic: root)
+# Environment: AOAPIC — complete ACI model
+# Source: Live read-only collection from the Cisco DevNet Always-On APIC sandbox (sandboxapicdc.cisco.com)
+# Collected: 01 Dec 2026 19:09:49 AEDT
+# Method: read-only aaaLogin + GET class/mo queries + aaaLogout
+# Built-in system-* interface policies are omitted. System tenants (common, infra, mgmt) are included.
+# SNMP communities and SNMPv3 users are omitted from the published files.
+---
+apic:
+  access_policies:
+    vlan_pools:
+    - name: Heroes_general_pool
+      allocation: static
+      ranges:
+      - from: 200
+        to: 299
+        allocation: inherit
+        role: external
+    - name: vlans-osp
+      allocation: static
+      ranges:
+      - from: 800
+        to: 899
+        allocation: inherit
+        role: external
+      - from: 100
+        to: 400
+        allocation: inherit
+        role: external
+    - name: SnV_general_pool
+      allocation: static
+      ranges:
+      - from: 100
+        to: 199
+        allocation: inherit
+        role: external
+    - name: J_TEST_VPOOL
+      allocation: dynamic
+      ranges:
+      - from: 1000
+        to: 2000
+        allocation: inherit
+        role: external
+    - name: Vlan1
+      allocation: static
+      ranges:
+      - from: 701
+        to: 710
+        allocation: static
+        role: external
+    - name: J_TEST_EDOM_POOL
+      allocation: static
+      ranges:
+      - from: 500
+        to: 600
+        allocation: inherit
+        role: external
+    - name: vlan2
+      allocation: static
+      ranges:
+      - from: 701
+        to: 710
+        allocation: static
+        role: external
+    - name: VLAN_Pool_1
+      allocation: dynamic
+      ranges:
+      - from: 10
+        to: 10
+        allocation: static
+        role: external
+    - name: cursor_t10_vlan_pool
+      allocation: static
+      description: cursor_t10_l3out
+      ranges:
+      - from: 3010
+        to: 3010
+        allocation: inherit
+        role: external
+    - name: Rad-Pool
+      allocation: static
+      ranges:
+      - from: 70
+        to: 90
+        allocation: inherit
+        role: external
+    - name: VMM-POOL
+      allocation: dynamic
+      ranges:
+      - from: 399
+        to: 499
+        allocation: inherit
+        role: external
+    - name: DMZ-100
+      allocation: static
+      ranges:
+      - from: 100
+        to: 100
+        allocation: inherit
+        role: external
+    - name: ServerVLANs
+      allocation: dynamic
+      ranges:
+      - from: 100
+        to: 200
+        allocation: inherit
+        role: external
+    physical_domains:
+    - name: SnV_phys
+      vlan_pool: SnV_general_pool
+      vlan_pool_allocation: static
+    - name: Heroes_phys
+      vlan_pool: Heroes_general_pool
+      vlan_pool_allocation: static
+    - name: doaim
+      vlan_pool: Vlan1
+      vlan_pool_allocation: static
+    - name: domain1
+      vlan_pool: vlan2
+      vlan_pool_allocation: static
+    - name: Physical_Server_1
+      vlan_pool: VLAN_Pool_1
+      vlan_pool_allocation: dynamic
+    - name: Rad_phy
+      vlan_pool: Rad-Pool
+      vlan_pool_allocation: static
+    - name: DMZ-Physical
+    - name: phys-osp
+      vlan_pool: vlans-osp
+      vlan_pool_allocation: static
+    - name: MyPhysDomain
+      vlan_pool: ServerVLANs
+      vlan_pool_allocation: dynamic
+    routed_domains:
+    - name: SnV_external_corporate
+    - name: Heroes_external_corporate
+    - name: J_TEST_EDOM
+      vlan_pool: J_TEST_EDOM_POOL
+      vlan_pool_allocation: static
+    - name: cursor_t10_l3dom
+      vlan_pool: cursor_t10_vlan_pool
+      vlan_pool_allocation: static
+    - name: L3_domain_1
+      vlan_pool: VLAN_Pool_1
+      vlan_pool_allocation: dynamic
+    aaeps:
+    - name: AAEP1
+      physical_domains:
+      - domain1
+      - doaim
+    - name: aep-osp
+      physical_domains:
+      - phys-osp
+    - name: DMZ-AAEP
+    - name: default
+    - name: AAEP_Policy_1
+      physical_domains:
+      - Physical_Server_1
+      routed_domains:
+      - L3_domain_1
+    - name: RAD_PC_VPC-AEP
+      physical_domains:
+      - Rad_phy
+    - name: Heroes_phys
+      physical_domains:
+      - Heroes_phys
+    - name: SnV_corporate_external
+      routed_domains:
+      - SnV_external_corporate
+    - name: SnV_phys
+      physical_domains:
+      - SnV_phys
+    - name: J_TEST_AEP
+    - name: J_TEST_EDOM_AEP
+      routed_domains:
+      - J_TEST_EDOM
+    - name: cursor_t10_aep
+      description: cursor_t10_l3out
+      routed_domains:
+      - cursor_t10_l3dom
+    - name: Heroes_corporate_external
+      routed_domains:
+      - Heroes_external_corporate
+    - name: AAEP
+      physical_domains:
+      - domain1
+      - doaim
+    leaf_interface_policy_groups:
+    - name: SnV_FI-1B
+      type: vpc
+      aaep: SnV_phys
+      port_channel_policy: lacp_active
+    - name: SnV_FI-1A
+      type: vpc
+      aaep: SnV_phys
+      port_channel_policy: lacp_active
+    - name: Heroes_FI-2A
+      type: vpc
+      aaep: Heroes_phys
+      port_channel_policy: lacp_active
+    - name: PC_27_28
+      type: pc
+      aaep: RAD_PC_VPC-AEP
+      cdp_policy: system-cdp-enabled
+      lldp_policy: system-lldp-enabled
+    - name: Rad_vpc_policy_29
+      type: vpc
+      aaep: RAD_PC_VPC-AEP
+      cdp_policy: system-cdp-enabled
+      lldp_policy: system-lldp-enabled
+    - name: VPC101-102
+      type: vpc
+      aaep: DMZ-AAEP
+      cdp_policy: DMZ-CDP
+      lldp_policy: DMZ-LLDP
+    - name: osp-n1
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: Heroes_FI-2B
+      type: vpc
+      aaep: Heroes_phys
+      port_channel_policy: lacp_active
+    - name: ESX-SRVR03
+      type: vpc
+      aaep: VIRTUAL-AEP
+      link_level_policy: system-link-level-10G-auto
+      cdp_policy: system-cdp-disabled
+      lldp_policy: system-lldp-enabled
+      port_channel_policy: system-mac-pinning-physical-nic-load
+    - name: ipg-osp
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp_active
+    - name: osp-n2
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: osp-n3
+      type: vpc
+      aaep: aep-osp
+      port_channel_policy: lacp-active
+    - name: SnV_corporate_external
+      type: access
+      aaep: SnV_corporate_external
+    - name: Heroes_corporate_external
+      type: access
+      aaep: Heroes_corporate_external
+    - name: SnV_standard_access
+      type: access
+      aaep: SnV_phys
+    - name: leaf_access_port_policy_Group_1
+      type: access
+      cdp_policy: CDP_policy_1
+      lldp_policy: LLDP_Policy_1
+      mcp_policy: MCP_Policy_1
+      storm_control_policy: Storm_Conrtol_Policy_1
+    - name: Heroes_standard_access
+      type: access
+      aaep: Heroes_phys
+    - name: cursor_t10_l3out_ipg
+      type: access
+      aaep: cursor_t10_aep
+    - name: My10G_BPDU
+      type: access
+      link_level_policy: My10G_LLP
+      cdp_policy: myCDP
+      spanning_tree_policy: MySTP_BPDU
+    - name: et
+      type: access
+      aaep: AAEP1
+      lldp_policy: system-lldp-enabled
+    - name: DMZ-IPG
+      type: access
+      link_level_policy: DMZ-10G
+      cdp_policy: DMZ-CDP
+      lldp_policy: DMZ-LLDP
+    - name: My25G_BPDU
+      type: access
+      link_level_policy: My25G_LLP
+      cdp_policy: myCDP
+      spanning_tree_policy: MySTP_BPDU
+    leaf_interface_profiles:
+    - name: system-port-profile-node-101
+      selectors:
+      - name: system-port-selector-brkoutportgrp-system-breakout-10g-4x
+        policy_group: uni/infra/funcprof/brkoutportgrp-system-breakout-10g-4x
+        port_blocks:
+        - name: portblock1
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 1
+    - name: Heroes_FI-2B
+      selectors:
+      - name: ethernet1_17-20
+        policy_group: Heroes_FI-2B
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 17
+          to_module: 1
+          to_port: 20
+    - name: SnV_corporate_external
+      selectors:
+      - name: ethernet1_48
+        policy_group: SnV_corporate_external
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 48
+          to_module: 1
+          to_port: 48
+    - name: Eth-Prof
+      selectors:
+      - name: Eth
+        policy_group: et
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 39
+          to_module: 1
+          to_port: 39
+    - name: cursor_t10_leaf101_intprof
+      selectors:
+      - name: eth1_30
+        policy_group: cursor_t10_l3out_ipg
+        port_blocks:
+        - name: blk1
+          from_module: 1
+          from_port: 30
+          to_module: 1
+          to_port: 30
+    - name: SnV_phys_act_pass
+      selectors:
+      - name: ethernet1_2-4
+        policy_group: SnV_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 2
+          to_module: 1
+          to_port: 4
+    - name: SnV_server2
+      selectors:
+      - name: ethernet1_1
+        policy_group: SnV_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 1
+    - name: SnV_FI-1A
+      selectors:
+      - name: ethernet1_5-8
+        policy_group: SnV_FI-1A
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 5
+          to_module: 1
+          to_port: 8
+    - name: Leaf_Interface_Profile_1-5
+      selectors:
+      - name: Port_2
+        policy_group: leaf_access_port_policy_Group_1
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 2
+          to_module: 1
+          to_port: 2
+    - name: osp-n3
+      selectors:
+      - name: osp-n3
+        policy_group: osp-n3
+        port_blocks:
+        - name: blk-osp-n3
+          from_module: 1
+          from_port: 47
+          to_module: 1
+          to_port: 47
+    - name: osp-n2
+      selectors:
+      - name: osp-n2
+        policy_group: osp-n2
+        port_blocks:
+        - name: blk-osp-n2
+          from_module: 1
+          from_port: 46
+          to_module: 1
+          to_port: 46
+    - name: osp-n1
+      selectors:
+      - name: osp-n1
+        policy_group: osp-n1
+        port_blocks:
+        - name: blk-osp-n1
+          from_module: 1
+          from_port: 45
+          to_module: 1
+          to_port: 45
+    - name: 102_IPR
+    - name: 101_102_IPR
+    - name: DMZ-IntProfile
+      selectors:
+      - name: Ethernet1-10
+        policy_group: DMZ-IPG
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 10
+          to_module: 1
+          to_port: 10
+    - name: Heroes_server1
+      selectors:
+      - name: ethernet1_21
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 21
+          to_module: 1
+          to_port: 21
+    - name: 101_IPR
+    - name: MyLeaf_IP
+      selectors:
+      - name: eth1-12
+        policy_group: My10G_BPDU
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 1
+          to_module: 1
+          to_port: 12
+      - name: eth13-24
+        policy_group: My25G_BPDU
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 13
+          to_module: 1
+          to_port: 24
+    - name: Heroes_FI-2A
+      selectors:
+      - name: ethernet1_13-16
+        policy_group: Heroes_FI-2A
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 13
+          to_module: 1
+          to_port: 16
+    - name: Heroes_server2
+      selectors:
+      - name: ethernet1_21
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 21
+          to_module: 1
+          to_port: 21
+    - name: Heroes_phys_act_pass
+      selectors:
+      - name: ethernet1_22-24
+        policy_group: Heroes_standard_access
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 22
+          to_module: 1
+          to_port: 24
+    - name: Heroes_corporate_external
+      selectors:
+      - name: ethernet1_47
+        policy_group: Heroes_corporate_external
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 47
+          to_module: 1
+          to_port: 47
+    - name: LF101_27_28
+      selectors:
+      - name: PC_27_28
+        policy_group: PC_27_28
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 27
+          to_module: 1
+          to_port: 27
+        - name: block3
+          from_module: 1
+          from_port: 28
+          to_module: 1
+          to_port: 28
+    - name: VPC101-102
+      selectors:
+      - name: eth1-15
+        policy_group: VPC101-102
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 25
+          to_module: 1
+          to_port: 25
+    - name: Rad_VPC_29
+      selectors:
+      - name: '29'
+        policy_group: Rad_vpc_policy_29
+        port_blocks:
+        - name: block2
+          from_module: 1
+          from_port: 29
+          to_module: 1
+          to_port: 29
+    leaf_switch_profiles:
+    - name: leaf_2
+      interface_profiles:
+      - Heroes_server2
+      - SnV_server2
+      selectors:
+      - name: leaf_2
+        node_blocks:
+        - name: 9ebfdd3979c07bcf
+          from: 102
+          to: 102
+    - name: 101_102_SP
+      interface_profiles:
+      - 101_102_IPR
+      selectors:
+      - name: 101_102_SP
+        node_blocks:
+        - name: 1c6a64ee9468d10b
+          from: 101
+          to: 102
+    - name: leafs_1-2
+      interface_profiles:
+      - SnV_FI-1B
+      - Heroes_FI-2B
+      - SnV_FI-1A
+      - Heroes_corporate_external
+      - SnV_phys_act_pass
+      - Heroes_FI-2A
+      - SnV_corporate_external
+      - Heroes_phys_act_pass
+      - Rad_VPC_29
+      selectors:
+      - name: leafs_1-2
+        node_blocks:
+        - name: 50b60d7cf265710f
+          from: 101
+          to: 102
+    - name: 102_SP
+      interface_profiles:
+      - 102_IPR
+      selectors:
+      - name: 102_SP
+        node_blocks:
+        - name: 829c5dfb656e851e
+          from: 102
+          to: 102
+    - name: leaf_1
+      interface_profiles:
+      - Heroes_server1
+      - Eth-Prof
+      - LF101_27_28
+      selectors:
+      - name: leaf_1
+        node_blocks:
+        - name: b235d75799f7d020
+          from: 101
+          to: 101
+    - name: cursor_t10_leaf101_swprof
+      interface_profiles:
+      - cursor_t10_leaf101_intprof
+      selectors:
+      - name: leaf101
+        node_blocks:
+        - name: blk1
+          from: 101
+          to: 101
+    - name: system-node-profile-101
+      interface_profiles:
+      - system-port-profile-node-101
+      selectors:
+      - name: system-leaf-selector-101
+        node_blocks:
+        - name: system-node-101
+          from: 101
+          to: 101
+    - name: DMZ-SwProfile
+      interface_profiles:
+      - DMZ-IntProfile
+      selectors:
+      - name: Leaf101
+        node_blocks:
+        - name: f1e19877e7a584b1
+          from: 101
+          to: 101
+    - name: MyLeaf_LP_101_102
+      selectors:
+      - name: Leaf101-102
+        node_blocks:
+        - name: c7098376b2f9a352
+          from: 101
+          to: 102
+    - name: 101_SP
+      interface_profiles:
+      - 101_IPR
+      selectors:
+      - name: 101_SP
+        node_blocks:
+        - name: b4f468d70ec6bbb2
+          from: 101
+          to: 101
+    - name: osp-leafpair
+      interface_profiles:
+      - osp-n1
+      - osp-n2
+      selectors:
+      - name: leaf-101
+        node_blocks:
+        - name: node-101
+          from: 101
+          to: 101
+      - name: leaf-102
+        node_blocks:
+        - name: node-102
+          from: 102
+          to: 102
+    interface_policies:
+      cdp_policies:
+      - name: default
+        admin_state: false
+      - name: myCDP
+        admin_state: true
+      - name: CDP_policy_1
+        admin_state: true
+      - name: DMZ-CDP
+        admin_state: true
+      lldp_policies:
+      - name: default
+        admin_rx_state: true
+        admin_tx_state: true
+      - name: LLDP_Policy_1
+        admin_rx_state: true
+        admin_tx_state: true
+      - name: DMZ-LLDP
+        admin_rx_state: true
+        admin_tx_state: true
+      link_level_policies:
+      - name: My10G_LLP
+        speed: 10G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: DMZ-10G
+        speed: 10G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: My25G_LLP
+        speed: 25G
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: default
+        speed: inherit
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      - name: Link_Level_Policy_1
+        speed: inherit
+        auto: true
+        fec_mode: inherit
+        link_debounce_interval: 100
+      port_channel_policies:
+      - name: lacp_active
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: true
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: false
+      - name: LACP_Policy_1
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: true
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: true
+      - name: lacp-active
+        mode: active
+        min_links: 1
+        max_links: 16
+        fast_select_standby: false
+        graceful_convergence: true
+        load_defer: false
+        suspend_individual: true
+        symmetric_hash: false
+    switch_policies:
+      vpc_policies:
+      - name: leafs_1-2
+        peer_dead_interval: 200
+    mcp:
+      admin_state: true
+      per_vlan: true
+      initial_delay: 180
+      loop_detection: 3
+      action: true
+      frequency_sec: 2
+      frequency_msec: 0
