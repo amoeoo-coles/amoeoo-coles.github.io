@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HA, Failover & Day-2 Verification · SDC ACI + FTD + Radware</title>
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="/zfrontier/cisco-sdc-aci-radware-workflow/assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#b45309}</style>
+</head>
+<body>
+<script src="/zfrontier/cisco-sdc-aci-radware-workflow/assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="/zfrontier/cisco-sdc-aci-radware-workflow/">SDC ACI + Radware</a> › Phase 6</nav>
+<span class="kicker">Phase 6</span>
+<h1>HA, Failover & Day-2 Verification</h1>
+<p class="lede" style="color:var(--muted)">Cluster failover, OSPF VIP stability, FMC deploy, and design-guide validation test cases.</p>
+<p><a href="/zfrontier/cisco-sdc-aci-radware-workflow/">← Workflow hub</a> · <a href="/zfrontier/cisco-sdc-aci-radware-workflow/#workflow">Interactive steps</a></p>
+<article class="step-card" id="p6-ha">
+<h3>FTD cluster failover test</h3>
+<p class="sdc-meta">GUI/MO path: <code>FMC > Devices > HA</code></p>
+<div class="sdc-vars-chips"><code>{{ ftd.cluster_name }}</code> <code>{{ ftd.ha_mode }}</code></div>
+<p><strong>Security intent:</strong> Verify stateful failover without asymmetric PBR.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Cluster in sync.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Failover < design RTO; sessions recovered or re-established.</p></div>
+</div>
+</article>
+<article class="step-card" id="p6-routes">
+<h3>OSPF & PBR day-2 check</h3>
+<p class="sdc-meta">GUI/MO path: <code>APIC CLI / Radware Monitoring</code></p>
+<div class="sdc-vars-chips"><code>{{ pbr.symmetric_return }}</code> <code>{{ logging_telemetry.sla_tracking }}</code></div>
+<p><strong>Security intent:</strong> VIP remains via OSPF; PBR counters increment.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Production change window.</p></div>
+<div class="box"><h4>Post-checks</h4><p>show ip route ospf; PBR hit counts balanced.</p></div>
+</div>
+</article>
+<article class="step-card" id="p6-fmc-deploy">
+<h3>FMC deploy & logging</h3>
+<p class="sdc-meta">GUI/MO path: <code>FMC Deploy + FTD troubleshooting</code></p>
+<div class="sdc-vars-chips"><code>{{ fmc.access_policy }}</code> <code>{{ logging_telemetry.fmc_syslog }}</code></div>
+<p><strong>Security intent:</strong> Push policies; enable syslog to SIEM.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Pending deploy queue empty.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Deploy success; events in FMC.</p></div>
+</div>
+</article>
+<article class="step-card" id="p6-tests">
+<h3>Design-guide validation battery</h3>
+<p class="sdc-meta">GUI/MO path: <code>Validation Testing section</code></p>
+<div class="sdc-vars-chips"><code>{{ validation.test_identity }}</code> <code>{{ validation.test_waf }}</code></div>
+<p><strong>Security intent:</strong> Run four published test cases.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Test users in AD realm.</p></div>
+<div class="box"><h4>Post-checks</h4><p>All four test cases pass or documented exceptions.</p></div>
+</div>
+</article>
+</body>
+</html>

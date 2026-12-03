@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chained L4-L7 Service Graph & Symmetric PBR · SDC ACI + FTD + Radware</title>
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="/zfrontier/cisco-sdc-aci-radware-workflow/assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#0e7490}</style>
+</head>
+<body>
+<script src="/zfrontier/cisco-sdc-aci-radware-workflow/assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="/zfrontier/cisco-sdc-aci-radware-workflow/">SDC ACI + Radware</a> › Phase 4</nav>
+<span class="kicker">Phase 4</span>
+<h1>Chained L4-L7 Service Graph & Symmetric PBR</h1>
+<p class="lede" style="color:var(--muted)">Build {{ service_graph.template_name }} unmanaged device packages with PBR: Alt-Ext → FTD → Alt-Int.</p>
+<p><a href="/zfrontier/cisco-sdc-aci-radware-workflow/">← Workflow hub</a> · <a href="/zfrontier/cisco-sdc-aci-radware-workflow/#workflow">Interactive steps</a></p>
+<article class="step-card" id="p4-adc-dp">
+<h3>Outside/Inside ADC device packages</h3>
+<p class="sdc-meta">GUI/MO path: <code>Policies > L4-L7</code></p>
+<div class="sdc-vars-chips"><code>{{ device_packages.outside_lb.name }}</code> <code>{{ device_packages.inside_lb.name }}</code></div>
+<p><strong>Security intent:</strong> Unmanaged two-arm ADC packages.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>PBR and physical cabling done.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Outside-LB and Inside-LB packages.</p></div>
+</div>
+</article>
+<article class="step-card" id="p4-sgt">
+<h3>Service graph template Services</h3>
+<p class="sdc-meta">GUI/MO path: <code>Policies > L4-L7 > Service Graph</code></p>
+<div class="sdc-vars-chips"><code>{{ service_graph.template_name }}</code> <code>{{ service_graph.node_order }}</code></div>
+<p><strong>Security intent:</strong> Alt-Ext → FTD → Alt-Int with route redirect.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>All device packages exist.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Template Services saved.</p></div>
+</div>
+</article>
+<article class="step-card" id="p4-deploy">
+<h3>Deploy graph on Ext-to-WebSrv</h3>
+<p class="sdc-meta">GUI/MO path: <code>Tenants > Contracts > Service Graph</code></p>
+<div class="sdc-vars-chips"><code>{{ service_graph.contract_name }}</code> <code>{{ service_graph.consumer }}</code> <code>{{ contracts_filters.contract }}</code></div>
+<p><strong>Security intent:</strong> Consumer ExternalNet; provider Web-Srv BD.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Contract Ext-to-WebSrv exists.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Service graph deployed; PBR true on all nodes.</p></div>
+</div>
+</article>
+<article class="step-card" id="p4-hc">
+<h3>Health check direct connect (C4)</h3>
+<p class="sdc-meta">GUI/MO path: <code>Service graph policy tuning</code></p>
+<div class="sdc-vars-chips"><code>{{ service_graph.health_check_direct_connect_c4 }}</code></div>
+<p><strong>Security intent:</strong> Permit Alt-Int → server health checks.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Graph deployed.</p></div>
+<div class="box"><h4>Post-checks</h4><p>C4 Direct Connect = True for health path.</p></div>
+</div>
+</article>
+</body>
+</html>

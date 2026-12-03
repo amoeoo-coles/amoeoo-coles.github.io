@@ -1,0 +1,277 @@
+{
+  "meta": {
+    "guide_id": "sdc-aci-radware",
+    "guide_title": "Secure Data Center \u2013 Cisco ACI, Secure Firewall, and Secure ADC (Radware)",
+    "guide_date": "2022-01",
+    "guide_url": "https://www.cisco.com/c/en/us/solutions/collateral/data-center-virtualization/application-centric-infrastructure/sdc-aci-radware.html",
+    "workflow_version": "1",
+    "pin": "Secure Data Center"
+  },
+  "safe": {
+    "pin_name": "Secure Data Center",
+    "business_flow_focus": "north-south",
+    "security_domains": [
+      "Edge",
+      "WAN",
+      "Core",
+      "Software Defined",
+      "Services"
+    ],
+    "pillars": [
+      "visibility",
+      "segmentation",
+      "threat_protection"
+    ],
+    "attack_surface_categories": [
+      "rogue",
+      "infection",
+      "network_breach"
+    ],
+    "use_case_payment_pci": "Clerk WAN \u2192 payment application (PCI)",
+    "use_case_remote_workorder": "Field engineer VPN \u2192 workflow application"
+  },
+  "fabric": {
+    "apic_version": "apic-5.1(3e)",
+    "spine_model": "N9K-C9504",
+    "spine_sw": "n9000-15.1(3e)",
+    "leaf_model": "N9K-C93180YC-FX",
+    "leaf_sw": "n9000-15.1(3e)",
+    "physical_domain": "phys",
+    "mgmt_overlay_note": "secure overlay management network (out of band)"
+  },
+  "tenant": {
+    "name": "TenantB",
+    "description": "Secure DC workload tenant (design guide reference)"
+  },
+  "vrf": {
+    "name": "VRF-B",
+    "tenant": "{{ tenant.name }}",
+    "policy_control_enforcement": "enforced"
+  },
+  "bridge_domains": {
+    "alt_ext": {
+      "name": "Alt-Ext",
+      "vrf": "{{ vrf.name }}",
+      "l3_gateway": "10.16.94.1/24",
+      "subnet": "10.16.94.0/24"
+    },
+    "alt_int": {
+      "name": "Alt-Int",
+      "vrf": "{{ vrf.name }}",
+      "l3_gateway": "10.16.92.1/24",
+      "subnet": "10.16.92.0/24"
+    },
+    "ftd_data": {
+      "name": "FTD-Data",
+      "vrf": "{{ vrf.name }}",
+      "l3_gateway": "10.18.90.1/24",
+      "subnet": "10.18.90.0/24"
+    },
+    "web_srv": {
+      "name": "Web-Srv",
+      "vrf": "{{ vrf.name }}",
+      "l3_gateway": "10.18.201.1/24",
+      "subnet": "10.18.201.0/24"
+    }
+  },
+  "application_profile": {
+    "name": "Web-Services",
+    "tenant": "{{ tenant.name }}"
+  },
+  "epgs": {
+    "alt_ext": {
+      "name": "Alt-Ext",
+      "bd": "{{ bridge_domains.alt_ext.name }}",
+      "ap": "{{ application_profile.name }}"
+    },
+    "alt_int": {
+      "name": "Alt-Int",
+      "bd": "{{ bridge_domains.alt_int.name }}"
+    },
+    "web_srv": {
+      "name": "Web-Srv",
+      "bd": "{{ bridge_domains.web_srv.name }}"
+    },
+    "external": {
+      "name": "ExternalNet",
+      "l3out": "{{ l3out.main.name }}",
+      "type": "L3Out-External"
+    },
+    "dmz_note": "DMZ segmentation via contracts + service graph, not separate EPG in guide",
+    "mgmt_note": "Mgmt on fabric overlay \u2014 out of scope for service graph steps"
+  },
+  "l3out": {
+    "main": {
+      "name": "L3Out-Main",
+      "vrf": "{{ vrf.name }}",
+      "ospf_area_id": "0",
+      "ospf_area_type": "regular",
+      "svi_vlan": 1199,
+      "ext_epg": "ExternalNet",
+      "route_control_import": true,
+      "import_route": "0.0.0.0/0",
+      "export_vip": "{{ radware.alt_ext.vip }}/32"
+    },
+    "alteon": {
+      "name": "L3Out-Alteon",
+      "vrf": "{{ vrf.name }}",
+      "ospf_area_id": "1",
+      "ospf_area_type": "stub",
+      "interface_alt_ext": {
+        "vlan": 1194,
+        "subnet": "10.16.94.0/24"
+      },
+      "interface_alt_int": {
+        "vlan": 1192,
+        "subnet": "10.16.92.0/24"
+      },
+      "import_alt_ext_vip": "10.22.91.11/32",
+      "import_alt_int_vip": "10.22.92.11/32",
+      "delete_default": "0.0.0.0/0"
+    }
+  },
+  "pbr": {
+    "alt_ext": {
+      "name": "Alt-Ext",
+      "mac": "2C:B6:93:6E:54:00",
+      "ip": "10.16.93.11"
+    },
+    "alt_int": {
+      "name": "Alt-Int",
+      "mac": "2C:B6:93:6E:56:00",
+      "ip": "10.16.91.11"
+    },
+    "ftd_cluster": {
+      "name": "FTD-Cluster",
+      "mac": "00:10:18:00:90:11",
+      "ip": "10.18.90.11"
+    },
+    "symmetric_return": true,
+    "route_redirect_all_nodes": true
+  },
+  "device_packages": {
+    "firewall": {
+      "managed": false,
+      "name": "Firewall",
+      "service_type": "Firewall",
+      "device_type": "Physical",
+      "function_type": "GoTo",
+      "cluster": "FTD-Cluster",
+      "interface": "One-Arm",
+      "encap_vlan": 1199,
+      "mode": "routed"
+    },
+    "outside_lb": {
+      "managed": false,
+      "name": "Outside-LB",
+      "service_type": "ADC",
+      "device_cluster": "Alt-Ext",
+      "lb_mode": "two-arm",
+      "outside_encap": 1194,
+      "inside_encap": 1193
+    },
+    "inside_lb": {
+      "managed": false,
+      "name": "Inside-LB",
+      "service_type": "ADC",
+      "device_cluster": "Alt-Int",
+      "lb_mode": "two-arm",
+      "outside_encap": 1192,
+      "inside_encap": 1191
+    }
+  },
+  "service_graph": {
+    "template_name": "Services",
+    "graph_type": "New Graph",
+    "node_order": [
+      "Alt-Ext",
+      "FTD",
+      "Alt-Int"
+    ],
+    "filter_after_first_node_lab_only": "Allow All",
+    "contract_name": "Ext-to-WebSrv",
+    "consumer": "{{ l3out.main.ext_epg }}",
+    "provider_bd": "{{ bridge_domains.web_srv.name }}",
+    "health_check_direct_connect_c4": true,
+    "pbr_enabled": true
+  },
+  "ftd": {
+    "platform": "Firepower 9300",
+    "software": "7.0.0.1-15",
+    "ha_mode": "cluster",
+    "topology": "one-arm",
+    "inside_zone": "FTD-Inside",
+    "outside_zone": "FTD-Outside",
+    "data_interface_vlan": 1199,
+    "data_ip": "{{ pbr.ftd_cluster.ip }}",
+    "cluster_name": "SDC-FTD-C1"
+  },
+  "fmc": {
+    "version": "7.0.0.1-15",
+    "access_policy": "SDC FTD Cluster",
+    "intrusion_policy": "SDC_Intrusion_Policy",
+    "file_policy": "SDC File Policy",
+    "identity_policy": "SDC Identity Policy",
+    "realm": "SDC_Realm",
+    "network_object_alt_int_vip": "ALT-Int-VIP",
+    "network_object_vip_ip": "10.22.91.11",
+    "rule_retail_clerk": "Retail Clerk",
+    "rule_field_engineer": "Field Engineer",
+    "default_action": "Block all traffic"
+  },
+  "radware": {
+    "platform": "Alteon D-7612",
+    "software": "32.6.3.0",
+    "defensepro_note": "DefensePro DDoS \u2014 companion SKU, not chained in this CVD",
+    "alt_ext": {
+      "hostname": "ALT-Ext",
+      "inside_ip": "10.16.93.11",
+      "inside_vlan": 1193,
+      "outside_ip": "10.16.94.11",
+      "outside_vlan": 1194,
+      "gateway": "10.16.94.1",
+      "vip": "10.22.92.11",
+      "ospf_area_stub": "0.0.0.1",
+      "server_group": "Inside-Alteon-Grp",
+      "cert_id": "ALT-Ext-Cert",
+      "waf_app_id": "Payment_ID",
+      "waf_mode": "inline"
+    },
+    "alt_int": {
+      "hostname": "ALT-Int",
+      "inside_ip": "10.16.91.11",
+      "inside_vlan": 1191,
+      "outside_ip": "10.16.92.11",
+      "outside_vlan": 1192,
+      "gateway": "10.16.92.1",
+      "vip": "10.22.91.11",
+      "server_group": "WebSrv",
+      "health_check": "HTTP",
+      "appwall_cpu_cores": 2
+    },
+    "ssl_offload": true,
+    "ssl_reencrypt_internal": true,
+    "lacp_admin_key_inside": 7,
+    "lacp_admin_key_outside": 9
+  },
+  "contracts_filters": {
+    "contract": "Ext-to-WebSrv",
+    "subject": "default",
+    "scope": "tenant",
+    "filter_mode": "permit-all-lab"
+  },
+  "logging_telemetry": {
+    "apic_syslog": "{{ logging.apic_syslog_target }}",
+    "apic_syslog_target": "syslog-secure-dc",
+    "fmc_syslog": "enabled",
+    "ftd_eventing": "FMC centralized",
+    "radware_monitoring": "HTTP health + OSPF route table",
+    "sla_tracking": "PBR redirect policy health via ACI device package"
+  },
+  "validation": {
+    "test_identity": "Test Case 1 \u2013 Identity Access Control",
+    "test_file_policy": "Test Case 2 - File Policy",
+    "test_ips": "Test Case 3 - Intrusion Prevention",
+    "test_waf": "Test Case 4 \u2013 Web Application Firewall"
+  }
+}

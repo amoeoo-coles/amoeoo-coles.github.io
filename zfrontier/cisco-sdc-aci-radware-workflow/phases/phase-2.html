@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cisco Secure Firewall (FTD/FMC) Integration · SDC ACI + FTD + Radware</title>
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="/zfrontier/cisco-sdc-aci-radware-workflow/assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#dc2626}</style>
+</head>
+<body>
+<script src="/zfrontier/cisco-sdc-aci-radware-workflow/assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="/zfrontier/cisco-sdc-aci-radware-workflow/">SDC ACI + Radware</a> › Phase 2</nav>
+<span class="kicker">Phase 2</span>
+<h1>Cisco Secure Firewall (FTD/FMC) Integration</h1>
+<p class="lede" style="color:var(--muted)">Insert {{ ftd.platform }} HA cluster as one-arm PBR node; prepare FMC policies referencing {{ fmc.access_policy }}.</p>
+<p><a href="/zfrontier/cisco-sdc-aci-radware-workflow/">← Workflow hub</a> · <a href="/zfrontier/cisco-sdc-aci-radware-workflow/#workflow">Interactive steps</a></p>
+<article class="step-card" id="p2-l3out">
+<h3>L3Out Main and Alteon OSPF</h3>
+<p class="sdc-meta">GUI/MO path: <code>Tenants > {{ tenant.name }} > L3Outs</code></p>
+<div class="sdc-vars-chips"><code>{{ l3out.main.name }}</code> <code>{{ l3out.alteon.name }}</code> <code>{{ l3out.main.svi_vlan }}</code></div>
+<p><strong>Security intent:</strong> ABR between OSPF area 0 (core) and stub area 1 (ADC).</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Physical SVI VLANs on leaves.</p></div>
+<div class="box"><h4>Post-checks</h4><p>OSPF neighbors up; route control import/export set.</p></div>
+</div>
+</article>
+<article class="step-card" id="p2-routes">
+<h3>VIP import/export on L3Outs</h3>
+<p class="sdc-meta">GUI/MO path: <code>L3Out route profiles</code></p>
+<div class="sdc-vars-chips"><code>{{ l3out.main.export_vip }}</code> <code>{{ l3out.alteon.import_alt_ext_vip }}</code></div>
+<p><strong>Security intent:</strong> Advertise VIPs; filter default on Alteon L3Out.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>L3Outs deployed.</p></div>
+<div class="box"><h4>Post-checks</h4><p>VIP routes in APIC routing table.</p></div>
+</div>
+</article>
+<article class="step-card" id="p2-pbr-dev">
+<h3>PBR redirect destinations</h3>
+<p class="sdc-meta">GUI/MO path: <code>Policies > L4-L7 > Redirect Health Groups</code></p>
+<div class="sdc-vars-chips"><code>{{ pbr.alt_ext.ip }}</code> <code>{{ pbr.ftd_cluster.ip }}</code> <code>{{ pbr.alt_int.ip }}</code></div>
+<p><strong>Security intent:</strong> MAC+IP targets for symmetric PBR.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Device L2 connected.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Alt-Ext, Alt-Int, FTD-Cluster PBR objects created.</p></div>
+</div>
+</article>
+<article class="step-card" id="p2-ftd-dp">
+<h3>Unmanaged FTD device package</h3>
+<p class="sdc-meta">GUI/MO path: <code>Policies > L4-L7 > Device Cluster</code></p>
+<div class="sdc-vars-chips"><code>{{ device_packages.firewall.name }}</code> <code>{{ device_packages.firewall.encap_vlan }}</code></div>
+<p><strong>Security intent:</strong> Physical one-arm firewall; unmanaged (no device package manager).</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Leaf ports to FTD cabled.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Firewall device package + cluster interface vlan-{{ ftd.data_interface_vlan }}.</p></div>
+</div>
+</article>
+<article class="step-card" id="p2-fmc">
+<h3>FMC policies (IPS, file, identity, AC)</h3>
+<p class="sdc-meta">GUI/MO path: <code>FMC > Policies</code></p>
+<div class="sdc-vars-chips"><code>{{ fmc.access_policy }}</code> <code>{{ fmc.intrusion_policy }}</code> <code>{{ fmc.file_policy }}</code></div>
+<p><strong>Security intent:</strong> Default deny; allow rules for clerk and field engineer personas.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>FTD registered to FMC.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Policies saved; deploy pending until Phase 6.</p></div>
+</div>
+</article>
+</body>
+</html>
