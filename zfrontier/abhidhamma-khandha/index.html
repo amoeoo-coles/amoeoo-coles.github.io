@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- theme-boot v2 -->
+<script id="tt-boot">(function(){
+  var t;
+  try{t=localStorage.getItem('siteTheme')}catch(e){t=null}
+  if(t!=='light'&&t!=='dark'){
+    t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+  }
+  var h=document.documentElement;
+  h.setAttribute('data-theme',t);
+  h.style.colorScheme=t;
+})();</script>
+<style id="tt-theme">
+/* Site-wide light/dark theme. Driven by html[data-theme], set early in <head>. */
+:root,
+html[data-theme="light"]{
+  color-scheme:light;
+  --site-content-max:1200px;
+  --site-content-pad:20px;
+  --ink:#0f172a;
+  --muted:#475569;
+  --line:#e2e8f0;
+  --bg:#f8fafc;
+  --card:#ffffff;
+  --code:#0b1220;
+  --code-fg:#e2e8f0;
+  --link:#1d4ed8;
+  --menu-bg:#f1f5f9;
+  --menu-fg:#0f172a;
+  --menu-pill:#ffffff;
+  --menu-pill-bd:#cbd5e1;
+  --menu-pill-fg:#0f172a;
+  --menu-hover:#e2e8f0;
+  --menu-on:#2563eb;
+  --menu-on-fg:#ffffff;
+  --menu-sub:#e8eef7;
+  --btn-bg:#ffffff;
+  --btn-fg:#0f172a;
+  --btn-bd:#94a3b8;
+  --th-bg:#f1f5f9;
+  --chip:#e2e8f0;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --ink:#e2e8f0;
+    --muted:#94a3b8;
+    --line:#334155;
+    --bg:#0f172a;
+    --card:#1e293b;
+    --code:#020617;
+    --code-fg:#e2e8f0;
+    --link:#93c5fd;
+    --menu-bg:#020617;
+    --menu-fg:#cbd5e1;
+    --menu-pill:#1e293b;
+    --menu-pill-bd:#334155;
+    --menu-pill-fg:#e2e8f0;
+    --menu-hover:#334155;
+    --menu-on:#2563eb;
+    --menu-on-fg:#ffffff;
+    --menu-sub:#0b1a33;
+    --btn-bg:#1e293b;
+    --btn-fg:#e2e8f0;
+    --btn-bd:#475569;
+    --th-bg:#163056;
+    --chip:#334155;
+  }
+}
+html[data-theme="dark"]{
+  color-scheme:dark;
+  --ink:#e2e8f0;
+  --muted:#94a3b8;
+  --line:#334155;
+  --bg:#0f172a;
+  --card:#1e293b;
+  --code:#020617;
+  --code-fg:#e2e8f0;
+  --link:#93c5fd;
+  --menu-bg:#020617;
+  --menu-fg:#cbd5e1;
+  --menu-pill:#1e293b;
+  --menu-pill-bd:#334155;
+  --menu-pill-fg:#e2e8f0;
+  --menu-hover:#334155;
+  --menu-on:#2563eb;
+  --menu-on-fg:#ffffff;
+  --menu-sub:#0b1a33;
+  --btn-bg:#1e293b;
+  --btn-fg:#e2e8f0;
+  --btn-bd:#475569;
+  --th-bg:#163056;
+  --chip:#334155;
+}
+
+html,body{
+  background:var(--bg);
+  color:var(--ink);
+}
+
+
+/* Shared content column. Every public page uses one centred max width.
+   Per-generator max-widths are overridden here so a missed rebuild cannot
+   reopen the narrow/wide mismatch. Wide tables and diagrams scroll inside
+   their card (overflow-x:auto) instead of stretching the page.
+   A documented wider variant is not used: diagrams already sit in .diag /
+   .treewrap / .scroll cards. */
+html{
+  overflow-x:hidden;
+}
+body{
+  max-width:var(--site-content-max) !important;
+  width:100% !important;
+  margin-left:auto !important;
+  margin-right:auto !important;
+  padding-left:var(--site-content-pad) !important;
+  padding-right:var(--site-content-pad) !important;
+  box-sizing:border-box;
+  overflow-x:hidden;
+  min-width:0;
+}
+main,
+main.wide,
+main.art{
+  max-width:none !important;
+  width:100%;
+  margin-left:0 !important;
+  margin-right:0 !important;
+  padding-left:0 !important;
+  padding-right:0 !important;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-x:auto;
+}
+.wrapx{
+  max-width:none !important;
+  width:100%;
+  box-sizing:border-box;
+  min-width:0;
+  overflow-x:auto;
+}
+nav.site.im{
+  width:100%;
+  max-width:none;
+  box-sizing:border-box;
+  padding-left:0 !important;
+  padding-right:0 !important;
+}
+.treewrap,
+.diag,
+.tblwrap,
+.scroll,
+.wrapt,
+#pagehist .wrapt,
+.codebox,
+pre,
+.shot-wide{
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+  overflow-x:auto;
+}
+img{
+  max-width:100%;
+  height:auto;
+}
+figure{
+  max-width:100%;
+  box-sizing:border-box;
+}
+#mrtg,
+#mrtg .g,
+#pagehist{
+  max-width:100%;
+  min-width:0;
+  box-sizing:border-box;
+}
+#mrtg .g{overflow-x:auto}
+#mrtg svg{
+  display:block;
+  width:100%;
+  max-width:100%;
+  height:auto;
+  overflow:hidden;
+}
+
+
+/* Force the chosen theme over pages that hard-code #111 / #eee or #fff. */
+html[data-theme="light"],
+html[data-theme="light"] body{
+  background:var(--bg)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="dark"],
+html[data-theme="dark"] body{
+  background:var(--bg)!important;
+  color:var(--ink)!important;
+}
+
+html[data-theme="light"] main,
+html[data-theme="dark"] main,
+html[data-theme="light"] header,
+html[data-theme="dark"] header,
+html[data-theme="light"] footer,
+html[data-theme="dark"] footer{
+  background-color:transparent;
+  color:var(--ink);
+}
+
+html[data-theme="light"] a:not(.mi):not(.sl):not(.sg-link):not(#sg-link):not(#mm-link):not(.kicker),
+html[data-theme="dark"] a:not(.mi):not(.sl):not(.sg-link):not(#sg-link):not(#mm-link):not(.kicker){
+  color:var(--link);
+}
+
+/* Cards, tables, code, notes — follow the theme */
+html[data-theme="light"] table,
+html[data-theme="dark"] table,
+html[data-theme="light"] .card,
+html[data-theme="dark"] .card,
+html[data-theme="light"] .pbox,
+html[data-theme="dark"] .pbox,
+html[data-theme="light"] .group,
+html[data-theme="dark"] .group,
+html[data-theme="light"] .kpi,
+html[data-theme="dark"] .kpi,
+html[data-theme="light"] .wrap,
+html[data-theme="dark"] .wrap,
+html[data-theme="light"] .treewrap,
+html[data-theme="dark"] .treewrap,
+html[data-theme="light"] .lab-sec,
+html[data-theme="dark"] .lab-sec,
+html[data-theme="light"] .lab-break,
+html[data-theme="dark"] .lab-break,
+html[data-theme="light"] .related a,
+html[data-theme="dark"] .related a,
+html[data-theme="light"] .pn a,
+html[data-theme="dark"] .pn a,
+html[data-theme="light"] input,
+html[data-theme="dark"] input,
+html[data-theme="light"] select,
+html[data-theme="dark"] select,
+html[data-theme="light"] textarea,
+html[data-theme="dark"] textarea{
+  background-color:var(--card)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] th,
+html[data-theme="dark"] th{
+  background:var(--th-bg)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] td,
+html[data-theme="dark"] td{
+  border-color:var(--line)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="light"] pre,
+html[data-theme="dark"] pre,
+html[data-theme="light"] .codebox,
+html[data-theme="dark"] .codebox,
+html[data-theme="light"] .codebox pre,
+html[data-theme="dark"] .codebox pre{
+  background:var(--code)!important;
+  color:var(--code-fg)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="light"] .dn,
+html[data-theme="dark"] .dn,
+html[data-theme="light"] .dn-chip,
+html[data-theme="dark"] .dn-chip,
+html[data-theme="light"] code,
+html[data-theme="dark"] code{
+  background:var(--chip)!important;
+  color:var(--ink)!important;
+}
+html[data-theme="light"] pre code,
+html[data-theme="dark"] pre code,
+html[data-theme="light"] .codebox code,
+html[data-theme="dark"] .codebox code{
+  background:transparent!important;
+  color:inherit!important;
+}
+html[data-theme="light"] h1,
+html[data-theme="dark"] h1,
+html[data-theme="light"] h2,
+html[data-theme="dark"] h2,
+html[data-theme="light"] h3,
+html[data-theme="dark"] h3,
+html[data-theme="light"] h4,
+html[data-theme="dark"] h4,
+html[data-theme="light"] p,
+html[data-theme="dark"] p,
+html[data-theme="light"] li,
+html[data-theme="dark"] li,
+html[data-theme="light"] dt,
+html[data-theme="dark"] dt,
+html[data-theme="light"] dd,
+html[data-theme="dark"] dd,
+html[data-theme="light"] label,
+html[data-theme="dark"] label,
+html[data-theme="light"] figcaption,
+html[data-theme="dark"] figcaption{
+  color:var(--ink);
+}
+html[data-theme="light"] .lede,
+html[data-theme="dark"] .lede,
+html[data-theme="light"] .crumb,
+html[data-theme="dark"] .crumb,
+html[data-theme="light"] .field-help,
+html[data-theme="dark"] .field-help,
+html[data-theme="light"] .muted,
+html[data-theme="dark"] .muted,
+html[data-theme="light"] .tr17,
+html[data-theme="dark"] .tr17,
+html[data-theme="light"] .hint,
+html[data-theme="dark"] .hint,
+html[data-theme="light"] .lead,
+html[data-theme="dark"] .lead{
+  color:var(--muted)!important;
+}
+html[data-theme="light"] .note,
+html[data-theme="dark"] .note,
+html[data-theme="light"] .warn,
+html[data-theme="dark"] .warn,
+html[data-theme="light"] .example-flag,
+html[data-theme="dark"] .example-flag{
+  background-color:var(--card)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+html[data-theme="dark"] .note{background:#163056!important;border-left-color:#3b82f6!important}
+html[data-theme="dark"] .warn{background:#3b2a12!important;border-left-color:#f59e0b!important}
+html[data-theme="dark"] .example-flag{background:#3b1515!important;border-left-color:#ef4444!important}
+html[data-theme="light"] .kicker,
+html[data-theme="dark"] .kicker{color:#fff}
+
+/* Menu follows the same theme (overrides the old inline #111 panel).
+   Compact 28px pills, 6 columns on wide screens, 4 mid, 2 on mobile.
+   Per-section accent colour is set as --im-accent on each pill. */
+nav.site,
+nav.site.im{
+  display:flex!important;
+  flex-direction:column;
+  align-items:stretch;
+  box-sizing:border-box;
+  width:100%;
+  margin:0!important;
+  padding:6px 12px 8px;
+  gap:6px;
+  background:var(--menu-bg)!important;
+  color:var(--menu-fg)!important;
+  border-bottom:1px solid var(--line)!important;
+  font:650 11.5px/1 system-ui,Arial,sans-serif;
+}
+nav.site.im .im-main,
+nav.site.im .im-sub-pills{
+  display:grid!important;
+  width:100%;
+  gap:4px;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  align-items:stretch;
+}
+nav.site.im details.im-sub,
+nav.site.im .im-sub{
+  display:flex;
+  flex-direction:column;
+  align-items:stretch;
+  width:100%;
+  box-sizing:border-box;
+  gap:4px;
+  margin:0;
+  padding:6px 8px;
+  border-left:3px solid var(--im-accent,var(--menu-on,#2563eb))!important;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 10%,transparent)!important;
+  border-radius:8px;
+}
+nav.site.im a.sl,
+nav.site.im summary.sl{
+  color:var(--link)!important;
+  font-size:12px;
+  font-weight:700;
+  text-decoration:none;
+  padding:0 2px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  cursor:pointer;
+  list-style:none;
+}
+nav.site.im summary.sl::-webkit-details-marker{display:none}
+nav.site.im a.mi{
+  display:flex!important;
+  align-items:center;
+  gap:5px;
+  box-sizing:border-box;
+  width:100%;
+  height:28px;
+  min-height:28px;
+  max-height:28px;
+  min-width:0;
+  padding:0 8px;
+  border-radius:999px;
+  border:1px solid color-mix(in srgb,var(--im-accent,#2563eb) 40%,var(--menu-pill-bd,#3a4456))!important;
+  background:var(--menu-pill)!important;
+  color:var(--menu-pill-fg)!important;
+  text-decoration:none!important;
+  transition:background .12s;
+}
+nav.site.im a.mi:hover{background:color-mix(in srgb,var(--im-accent,#2563eb) 16%,var(--menu-hover))!important}
+nav.site.im a.mi.on{
+  background:var(--im-accent,var(--menu-on,#2563eb))!important;
+  border-color:var(--im-accent,var(--menu-on,#2563eb))!important;
+  color:var(--menu-on-fg)!important;
+}
+nav.site.im a.mi.sm{font-size:11px;height:28px;min-height:28px;max-height:28px}
+nav.site.im a.mi .ic{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  width:18px;
+  height:18px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 22%,transparent);
+  font-size:11px;
+  line-height:1;
+}
+nav.site.im a.mi.on .ic{background:rgba(255,255,255,.22)}
+nav.site.im a.mi .im-l{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  line-height:1;
+  text-align:left;
+}
+nav.site.im a.mi .im-n{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  margin-left:auto;
+  min-width:14px;
+  height:14px;
+  padding:0 4px;
+  border-radius:999px;
+  font-size:9px;
+  font-weight:700;
+  line-height:1;
+  background:color-mix(in srgb,var(--im-accent,#2563eb) 35%,#93c5fd);
+  color:#0f172a;
+}
+nav.site.im a.mi.on .im-n{background:#fff;color:#1d4ed8}
+nav.site.im a.mi .im-seq{
+  display:inline-flex!important;
+  align-items:center;
+  justify-content:center;
+  flex:none;
+  min-width:16px;
+  height:16px;
+  padding:0 4px;
+  border-radius:999px;
+  font-size:10px!important;
+  font-weight:800;
+  line-height:1;
+  background:#0f172a!important;
+  color:#fff!important;
+}
+html[data-theme="dark"] nav.site.im a.mi .im-seq{
+  background:#f8fafc!important;
+  color:#0f172a!important;
+}
+nav.site.im a.mi.on .im-seq{
+  background:#fff!important;
+  color:var(--im-accent,#1d4ed8)!important;
+}
+nav.site.im a.mi .im-dot{
+  width:7px;height:7px;border-radius:50%;background:#22c55e;flex:none;
+  box-shadow:0 0 0 2px color-mix(in srgb,var(--im-accent,#2563eb) 18%,transparent);
+}
+nav.site.im .im-stats{
+  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;
+  font:600 11px/1.3 system-ui,Arial,sans-serif;color:var(--menu-fg);padding:2px 2px 0;opacity:.9;
+}
+nav.site.im .im-stats a{color:var(--link);text-decoration:none}
+
+/* Suggest + Dark sit on a right-aligned toolbar row above the menu grid, not in a pill cell. */
+#tt-wrap{
+  position:static!important;
+  z-index:auto;
+  display:flex;
+  flex-wrap:nowrap;
+  gap:6px;
+  align-items:center;
+  justify-content:flex-end;
+  box-sizing:border-box;
+  width:100%;
+  height:28px;
+  padding:0;
+  flex:none;
+}
+#sg-link,#tt-btn,#mm-link{
+  font:600 12px/1 system-ui,Arial,sans-serif;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  height:28px;
+  padding:0 12px;
+  border-radius:999px;
+  border:1px solid var(--btn-bd);
+  background:var(--btn-bg);
+  color:var(--btn-fg);
+  cursor:pointer;
+  opacity:.92;
+  text-decoration:none;
+  white-space:nowrap;
+  flex:none;
+}
+#sg-link:hover,#tt-btn:hover,#mm-link:hover{opacity:1}
+#mm-link{width:28px;padding:0}
+#mm-link svg{display:block;flex:none}
+#sg-link .sg-short{display:none}
+@media (max-width:1099px){
+  nav.site.im .im-main,
+  nav.site.im .im-sub-pills{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:720px){
+  nav.site.im .im-main,
+  nav.site.im .im-sub-pills{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tt-wrap{flex-wrap:nowrap;width:100%;height:28px}
+  #sg-link .sg-wide{display:none}
+  #sg-link .sg-short{display:inline}
+  #sg-link,#tt-btn,#mm-link{height:28px;padding:0 10px}
+  nav.site.im summary.sl .im-toggle{display:inline}
+}
+@media (min-width:721px){
+  nav.site.im summary.sl .im-toggle{display:none}
+}
+
+/* SVG labels on themed canvases: dark text on light, light text on dark.
+   Coloured strokes/fills on the boxes themselves are left alone. */
+html[data-theme="dark"] .treewrap svg rect.box,
+html[data-theme="dark"] .treewrap svg rect[fill="#fff"],
+html[data-theme="dark"] .treewrap svg rect[fill="#ffffff"],
+html[data-theme="dark"] svg.arch rect[fill="#fff"]{
+  fill:var(--card);
+}
+html[data-theme="dark"] .treewrap svg text,
+html[data-theme="dark"] svg.arch text[fill="#0f172a"],
+html[data-theme="dark"] svg.arch text[fill="#475569"]{
+  fill:var(--ink);
+}
+html[data-theme="light"] .treewrap{background:var(--card)!important}
+
+/* APIC dialog replicas: keep the form chrome readable in both themes. */
+html[data-theme="dark"] .apic{
+  background:#1e293b!important;color:#e2e8f0!important;border-color:#475569!important;
+}
+html[data-theme="dark"] .apic .fake-input,
+html[data-theme="dark"] .apic input,
+html[data-theme="dark"] .apic select{
+  background:#0f172a!important;color:#e2e8f0!important;border-color:#475569!important;
+}
+
+/* Copy buttons and chips */
+html[data-theme="dark"] .copy,
+html[data-theme="dark"] .copy-dn{
+  background:var(--btn-bg)!important;color:var(--btn-fg)!important;border-color:var(--btn-bd)!important;
+}
+html[data-theme="dark"] a.dn-chip:hover{background:#1e3a5f!important;color:#93c5fd!important}
+
+/* Visitor badge stays green; don't force ink on it. */
+.uv,.uvc{color:#fff!important}
+
+</style>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Abhidhamma: 5 Khandhas &amp; Sense Doors — Painglot Sayadaw · zFrontier</title>
+<meta name="description" content="Bilingual study page from Painglot Sayadaw slides: Pāramī, sense doors, phassa, 5 khandhas, rūpa-kalāpa, and the Four Noble Truths — with Abhidhamma missing pieces filled in.: moving from reactive LLM calls to stateful, goal-driven agents; graph-based workflows; validating AI outputs as decision artifacts; and building transparency and error resilience. Production AI systems aren&#x27;t defined by the model.">
+<style>:root{--site-content-max:1200px}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg,#f8fafc);color:var(--ink,#0f172a);font:15px/1.55 system-ui,Segoe UI,Arial,sans-serif}
+main{max-width:var(--site-content-max,1200px);margin:0 auto;padding:18px 18px 64px;min-width:0}
+.tr17{color:var(--muted,#475569)!important}
+.crumb{font-size:13px;color:var(--muted,#475569);margin:0 0 12px}
+.crumb a{color:var(--link,#1d4ed8);text-decoration:none}
+h1{font-size:1.7rem;line-height:1.25;margin:0 0 8px;overflow-wrap:anywhere}
+h2{font-size:1.2rem;margin:1.6rem 0 .6rem}
+h3{font-size:1.02rem;margin:1.1rem 0 .4rem}
+.lede{font-size:1.02rem;color:var(--muted,#475569);margin:0 0 1.1rem;max-width:80ch}
+.kicker{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:999px;color:#fff;margin:0 6px 8px 0}
+.stamp{display:inline-block;font-size:12.5px;color:var(--muted,#475569);background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:8px;padding:3px 9px;margin:0 0 12px}
+.note,.warn,.claim{border-radius:10px;padding:10px 12px;margin:12px 0;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff)}
+.note{border-left:4px solid #2563eb}.warn{border-left:4px solid #d97706}.claim{border-left:4px solid #9333ea}
+.badge{display:inline-block;font:700 10.5px/1.6 system-ui;letter-spacing:.03em;text-transform:uppercase;border-radius:999px;padding:0 7px;margin-right:4px;white-space:nowrap;color:#fff}
+.b-fact{background:#15803d}.b-claim{background:#9333ea}.b-est{background:#b45309}.b-unk{background:#64748b}
+.b-live{background:#15803d}.b-sup{background:#0369a1}.b-ann{background:#9333ea}.b-disp{background:#be185d}.b-none{background:#64748b}
+.kids{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin:8px 0 16px}
+.pbox{display:block;text-decoration:none;color:inherit;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:12px 14px;border-top:5px solid var(--c,#2563eb);transition:transform .12s,box-shadow .12s;min-width:0}
+.pbox:hover{transform:translateY(-2px);box-shadow:0 8px 20px rgba(15,23,42,.08)}
+.pbox h3{margin:0 0 4px;font-size:1.02rem}.pbox p{margin:0;color:var(--muted,#475569);font-size:13.5px}
+.stats{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));margin:10px 0 16px}
+.stat{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px 12px;min-width:0}
+.stat b{display:block;font-size:1.35rem;line-height:1.2}
+.stat>span{display:block;font-size:12.5px;color:var(--muted,#475569)}
+.stat span.badge{display:inline-block}
+.stat>cite{display:block;font-style:normal;font-size:11.5px;margin-top:4px;overflow-wrap:anywhere}
+.stat cite.src{display:inline}
+.tblwrap{overflow-x:auto;max-width:100%;margin:0 0 16px;border:1px solid var(--line,#e2e8f0);border-radius:10px;background:var(--card,#fff)}
+table.tree{width:100%;min-width:720px;border-collapse:collapse;font-size:13.5px}
+table.tree th,table.tree td{border-bottom:1px solid var(--line,#e2e8f0);padding:7px 9px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+table.tree th{background:var(--th-bg,#f1f5f9);font-size:12px;letter-spacing:.02em;cursor:pointer;white-space:nowrap}
+.filter{width:100%;max-width:360px;padding:7px 10px;border:1px solid var(--line,#e2e8f0);border-radius:8px;margin:0 0 10px;font:inherit;background:var(--card,#fff);color:var(--ink,#0f172a)}
+.help{font-size:13.5px;color:var(--muted,#475569);margin:-4px 0 12px}
+.svgwrap{overflow-x:auto;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:10px;margin:12px 0 20px}
+.svgwrap svg{min-width:900px;width:100%;height:auto;display:block}
+.svgwrap svg text{fill:var(--ink,#0f172a);font-family:system-ui,Arial,sans-serif}
+.svgwrap svg text.mut{fill:var(--muted,#475569)}
+.svgwrap svg .axis{stroke:var(--muted,#94a3b8)}
+.svgwrap svg .card{fill:var(--card,#fff);stroke:var(--line,#cbd5e1)}
+cite.src{font-style:normal;font-size:12px;color:var(--muted,#475569)}
+cite.src a{color:var(--link,#1d4ed8)}
+.asof{font-size:11.5px;color:var(--muted,#475569);white-space:nowrap}
+ol.srcs{font-size:13px;padding-left:1.3rem;overflow-wrap:anywhere}ol.srcs li{margin:0 0 5px}
+.related{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 16px}
+.related a{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);text-decoration:none;color:var(--ink,#0f172a);font-size:13px}
+.citygrid{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));margin:10px 0 18px}
+.city{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:12px;padding:10px 12px;border-left:5px solid var(--c,#64748b);min-width:0}
+.city h3{margin:0 0 4px;font-size:1rem}.city p{margin:2px 0;font-size:12.5px;color:var(--muted,#475569)}
+ul.tight{margin:6px 0 14px;padding-left:1.2rem}ul.tight li{margin:0 0 5px}
+@media(max-width:430px){main{padding:14px 10px 56px}h1{font-size:1.4rem}.kids,.citygrid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.svgwrap svg{min-width:760px}}
+
+.duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0 18px}
+.col{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:12px 14px;min-width:0;border-top:5px solid var(--c,#2563eb)}
+.col h3{margin:0 0 6px}
+.col .stats{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.chart{overflow:hidden;margin:8px 0}.chart svg{width:100%;height:auto;display:block}
+.chart svg text{fill:var(--ink,#0f172a);font-family:system-ui,Arial,sans-serif}.chart svg text.mut{fill:var(--muted,#475569)}
+.chart svg .grid{stroke:var(--line,#e2e8f0)}
+.svgwrap svg rect,.svgwrap svg .card{fill:var(--card,#ffffff)}
+html[data-theme="dark"] .svgwrap svg rect,html[data-theme="dark"] .svgwrap svg .card{fill:var(--card,#1e293b)}
+.tag{display:inline-block;font:600 11px/1.6 system-ui;border-radius:999px;padding:0 7px;margin:1px 3px 1px 0;background:var(--th-bg,#f1f5f9);border:1px solid var(--line,#e2e8f0);color:var(--ink,#0f172a);white-space:nowrap}
+ol.steps{padding-left:1.3rem}ol.steps li{margin:0 0 7px}
+.b-ind{background:#0f766e}
+#zf-yt th:first-child,#zf-yt td:first-child,#zf-yt td.pub{white-space:nowrap;width:1%}
+@media(max-width:720px){.duo{grid-template-columns:1fr}}
+
+.lesson{margin:18px 0 28px}
+.lesson h2{margin-bottom:8px}
+.flowwrap{overflow-x:auto;max-width:100%;background:#f8fafc;border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:8px;margin:10px 0 8px}
+html[data-theme="dark"] .flowwrap{background:#f8fafc;border-color:#cbd5e1}
+.flowwrap svg{min-width:680px;width:100%;height:auto;display:block}
+.cap{font-size:13px;color:var(--muted,#475569);margin:0 0 14px}
+.practice{border:1px solid var(--line,#e2e8f0);border-left:5px solid #4f46e5;border-radius:12px;padding:10px 14px;margin:8px 0 0;background:var(--card,#fff)}
+.practice h3{margin:0 0 6px;font-size:1rem}
+.practice ol,.practice ul{margin:0;padding-left:1.25rem}
+.practice li{margin:0 0 6px}
+.callout{border:1px solid var(--line,#e2e8f0);border-left:5px solid #4f46e5;border-radius:12px;padding:10px 14px;margin:10px 0 18px;background:var(--card,#fff)}
+.quote{margin:0;font-size:1.02rem}
+.lessons{margin:8px 0 16px;padding-left:1.25rem}
+.lessons li{margin:0 0 6px}
+.close{border:1px solid var(--line,#e2e8f0);border-left:5px solid #0f172a;border-radius:12px;padding:12px 16px;margin:10px 0 16px;background:var(--card,#fff)}
+@media (max-width:390px){
+  .flowwrap svg{min-width:620px}
+  h1{font-size:1.35rem;overflow-wrap:anywhere}
+}
+
+.mya{font-family:"Padauk","Myanmar Text",system-ui,sans-serif;line-height:1.65}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 20px}
+.toc a{font-size:13px;padding:6px 10px;border-radius:999px;border:1px solid var(--line,#e2e8f0);background:var(--card,#fff);text-decoration:none;color:var(--ink)}
+.module{margin:2rem 0 2.5rem;padding-top:.5rem;border-top:2px solid var(--line,#e2e8f0)}
+.module h2{font-size:1.15rem;margin:0 0 10px}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0}
+.pane{background:var(--card,#fff);border:1px solid var(--line,#e2e8f0);border-radius:14px;padding:12px 14px;min-width:0}
+.pane h3{font-size:1rem;margin:0 0 8px}
+.pane-slide{border-top:5px solid #7c3aed}
+.pane-fill{border-top:5px solid #0d9488}
+.slide-fig{margin:8px 0;border-radius:10px;overflow:hidden;border:1px solid var(--line)}
+.slide-fig img{display:block;width:100%;height:auto}
+.lbl{display:inline-block;font:700 10px/1.6 system-ui;letter-spacing:.04em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin:0 0 8px}
+.lbl-slide{background:#ede9fe;color:#5b21b6}.lbl-fill{background:#ccfbf1;color:#115e59}
+.bi{margin:6px 0}.bi .en{display:block;font-size:13.5px;color:var(--muted)}.bi .mm{display:block;font-size:15px;margin-top:2px}
+table.comp{width:100%;border-collapse:collapse;font-size:13px;margin:8px 0}
+table.comp th,table.comp td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.compare .pane{border-top-width:4px}
+.compare .good{border-top-color:#15803d}.compare .pit{border-top-color:#b91c1c}
+details.qa{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0;background:var(--card)}
+details.qa summary{cursor:pointer;font-weight:600}
+.diagcard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin:12px 0;overflow-x:auto}
+.diagcard svg{display:block;width:100%;min-width:320px;height:auto}
+.navjump{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);padding:8px 0;margin:0 0 12px;border-bottom:1px solid var(--line)}
+@media(max-width:860px){.split,.compare{grid-template-columns:1fr}}
+</style>
+
+</head>
+<body>
+<!-- theme-toggle v2 -->
+<script id="tt-script">(function(){
+function preferred(){
+  try{var t=localStorage.getItem('siteTheme');if(t==='light'||t==='dark')return t}catch(e){}
+  return (window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';
+}
+function apply(m){
+  var h=document.documentElement;
+  h.setAttribute('data-theme',m);
+  h.style.colorScheme=m;
+  h.classList.remove('tt-invert');
+  var btn=document.getElementById('tt-btn');
+  if(btn){
+    btn.textContent=(m==='dark')?'\u2600\uFE0F Light':'\uD83C\uDF19 Dark';
+    btn.title='Switch to '+(m==='dark'?'light':'dark')+' theme';
+  }
+}
+var wrap=document.createElement('div');wrap.id='tt-wrap';
+var sg=document.createElement('a');sg.id='sg-link';sg.target='_blank';sg.rel='noopener noreferrer';
+sg.href='https://github.com/amoeoo-coles/amoeoo-coles.github.io/issues/new?labels=suggestion&title='+encodeURIComponent('Suggestion: '+(document.title||'page'))+'&body='+encodeURIComponent('Page: '+location.href);
+sg.title='Have an idea? Suggest on GitHub';
+sg.innerHTML='\uD83D\uDCA1 <span class="sg-wide">Have an idea? Suggest on GitHub \u203A</span><span class="sg-short">Suggest</span>';
+wrap.appendChild(sg);
+var mm=document.createElement('a');mm.id='mm-link';mm.href='/mindmap/';mm.title='Mind map';mm.setAttribute('aria-label','Mind map');
+mm.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="2.25" fill="currentColor"/><circle cx="12" cy="4.25" r="1.7" fill="currentColor"/><circle cx="19.1" cy="15.6" r="1.7" fill="currentColor"/><circle cx="4.9" cy="15.6" r="1.7" fill="currentColor"/><path d="M12 9.7V5.95M13.85 13.2l3.7 1.85M10.15 13.2L6.45 15.05" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/></svg>';
+wrap.appendChild(mm);
+var btn=document.createElement('button');btn.id='tt-btn';btn.type='button';wrap.appendChild(btn);
+var b=document.body;
+if(b){b.insertBefore(wrap,b.firstChild)}
+btn.onclick=function(){var m=preferred()==='dark'?'light':'dark';try{localStorage.setItem('siteTheme',m)}catch(e){}apply(m);};
+apply(preferred());
+function place(){var nav=document.querySelector('nav.site.im');var w=document.getElementById('tt-wrap');if(nav&&w&&(w.parentNode!==nav||nav.firstChild!==w))nav.insertBefore(w,nav.firstChild)}
+place();if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',place);
+})();</script>
+
+<!-- site-menu v1 --><nav class="site"><a href="/">Home</a></nav>
+<main>
+<div class="tr17" style="text-align:right;font-size:13px;margin:0 0 10px"><span class="uv" style="background:#198754;color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;white-space:nowrap">Unique visitors (this page): <b class="uvc">...</b></span></div>
+<nav class="crumb"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › Abhidhamma · 5 Khandhas</nav>
+<div class="stamp">v1 · 3 Dec 2026 · Study notes from Painglot Sayadaw (ပိုင်းလော့ဆရာတော်) slides — not an official transcript</div>
+<h1 class="mya">📿 Abhidhamma: 5 Khandhas, Sense Doors & Four Noble Truths</h1>
+<p class="lede"><span class="mya">ပိုင်းလော့ဆရာတော်၏ အဘိဓမ္မ ဇာတ်များ — ဘယ်ဘက်တွင် မူရင်းဇာတ်နှင့် ဆရာတော်ဟောကြားချက်၊ ညာဘက်တွင် ပျောက်နေသော အပိုင်များ ဖြည့်စွက် (မြန်မာ + Pali/English)။</span> Side-by-side study page for ten retreat slides and Aung&apos;s notes. Canonical gaps filled from the Abhidhammattha-saṅgaha tradition (Ledi &amp; Mingun Sayadaw readings cited on the slides).</p><nav class="navjump toc" aria-label="Modules"><a href="#m1">1</a><a href="#m2">2</a><a href="#m3">3</a><a href="#m4">4</a><a href="#m5">5</a><a href="#m6">6</a><a href="#m7">7</a><a href="#m8">8</a></nav><section class="compare" id="views">
+<h2 style="grid-column:1/-1;margin:0 0 6px">Suttanta sequential view vs Abhidhamma paramattha view</h2>
+<div class="pane good"><h3>Advantages — Abhidhamma simultaneous view</h3><ul class="tight">
+<li>Corrects vipassanā noting illusion (no separate “vedanā moment” then “saññā moment”).</li>
+<li>Explains one javana knowing four truths together — aligns with direct cutting of kilesa.</li>
+<li>Particle / kalāpa view removes “being” at the 6 doors — right answer without force.</li>
+<li>Maps 17 vīthi — precise timing for present-moment Buddhānussati.</li>
+</ul></div>
+<div class="pane pit"><h3>Common pitfalls</h3><ul class="tight">
+<li>Stranding on sutta list order and thinking aggregates arrive one-by-one.</li>
+<li>Missing mano-dvāra and cittaja-rūpa so meditation seems “body-only.”</li>
+<li>Treating saṅkhāra as only volition while forgetting the other 49 cetasikas in the bundle.</li>
+<li>Sequential “understanding dukkha first, years later nirodha” vs one magga moment.</li>
+</ul></div>
+</section><section class="module mya" id="m1"><h2>1 · Pāramī & 31 Realms</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-01.jpg" alt="Slide for 1 · Pāramī & 31 Realms" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">ပိုင်းလော့ဆရာတော်၏ ပါရမီ၊ ၃၁ ဘုံ၊ လောဘ-ဒေါသ-မောဟကို ဖြတ်၍ ရိုးရိုးလူကနေ ဗုဒ္ဓပညာအလင်းသို့ လေးသင်္ချေနှင့် ကမ္ဘာ တစ်သိန်းကာလ။</span><span class="en">Pāramī diagram: 31 realms, three root defilements, dāna/mettā, ordinary person to Buddha with 32 marks over four asaṅkhyeyya and 100,000 kappas.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>31 realms (complete list):</strong> 4 apāya (niraya, tiracchāna, peta, asura) + human + 6 kāma-deva + 16 rūpa-brahma + 4 arūpa = 31. Slide circles (၅/၁၅, ၆, ၁, ၄) group the planes on the descent/ascent map.</li>
+<li><strong>Pāramī definition:</strong> work that ferries from the shore of jarā-maraṇa to the shore free of it — the ten perfections cultivated across innumerable lives.</li>
+<li><strong>84000 Dhammakkhandha:</strong> in talk 12, Painglot Sayadaw places one moment of true dhamma against the Buddha's entire teaching mass — Buddhānussati at the present door links unfathomable merit (acinteyya).</li>
+<li><strong>Present moment:</strong> only paccuppanna ārammaṇa can be known; past has ceased, future is not yet at the door (~10¹⁷ cittas per eye-blink in commentarial scale).</li>
+</ul>
+<p class="mya bi"><span class="mm">ပါရမီ = အိုနာသေ ဖက်ကမ်းမှ အိုနာသေ လွတ်ရာဖက်ကမ်းသို့ ရောက်စေသော အလုပ်။</span><span class="en">Pāramī = the conduct that carries one from the near shore of aging-and-death to the far shore free of it.</span></p></div></div><details class="qa"><summary>Self-check · 1 · Pāramī & 31 Realms</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m2"><h2>2 · Six Sense Doors, Kāya-pasāda & Hadaya-vatthu</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-02.jpg" alt="Slide for 2 · Six Sense Doors, Kāya-pasāda & Hadaya-vatthu" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">မျက်စိ၊ နား၊ နှာခေါင်း၊ လျှာ၊ ကိုယ် — ငါးဒွါရနှင့် ဘဝင်/စိတ်ကို ချိတ်ဆက်ပြခြင်း။ ရုပ်ဘဝင် သွေးလည်ပတ်မှု (ဦးနှောက်၊ အဆုတ်၊ ခန္ဓာ) က হဒယဝတ္ထု အထောက်အကူ။</span><span class="en">Five sense doors linked to bhavaṅga/citta; slide 3 adds heart–lung–brain circulation as the physical basis (hadaya-vatthu) for mind's material base.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>6th door — mano-dvāra:</strong> not drawn on slide 2 but required: consciousness of <em>dhammārammaṇa</em> (mental objects) and the mind-door process after the five physical doors.</li>
+<li><strong>Kāya-pasāda (အိမ်သည် / householder):</strong> pervades the body except hair, protruding nail, dead heel skin; extends to heart; last clarity at death; vipassanā is practised here.</li>
+<li><strong>Hadaya-vatthu:</strong> heart-base matter where sense-door consciousness is supported; bhavaṅga cuts (upaccheda) when vīthi runs — wake from sleep = vīthi begins.</li>
+<li><strong>6 internal + 6 external āyatana:</strong> eye…mind × form…dhamma — basis for phassa in module 4.</li>
+</ul>
+<figure class="slide-fig"><img src="assets/slide-03.jpg" alt="Heart lungs brain circulation diagram" loading="lazy" width="800" height="450"><figcaption class="muted">Slide 3 · Physical circulation supporting hadaya-vatthu</figcaption></figure></div></div><details class="qa"><summary>Self-check · 2 · Six Sense Doors, Kāya-pasāda & Hadaya-vatthu</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m3"><h2>3 · Phassa, 52 Cetasikas & Four Samenesses</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-04.jpg" alt="Slide for 3 · Phassa, 52 Cetasikas & Four Samenesses" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">အာရုံ + ဒွါရ → ဖဿ → ဝေဒနာ ၁၊ သညာ ၁၊ သင်္ခါရ ၅၀ (စေတသိက် ၅၂) + ဝိညာဏ်/စိတ်။ ဘဝင်လှိုင်း ဖြတ်၍ vīthi။</span><span class="en">Eye-door cognition; bhavaṅga wave interrupted; 52 cetasikas + citta. Slides 5 & 7 stress the difficult distinction: all arise and cease together.</span></p>
+<figure class="slide-fig"><img src="assets/slide-05.jpg" alt="Four samenesses of citta and cetasika" loading="lazy" width="960" height="540"><figcaption class="muted">Slide 5 · တူလေးမျိုး</figcaption></figure></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>52 = 1 + 1 + 50:</strong> every citta moment has exactly one <em>vedanā</em> cetasika and one <em>saññā</em> cetasika; the other <strong>50 cetasikas</strong> are the saṅkhāra-group (volition, contact, one-pointedness, life-faculty, particular/universal factors, etc.) — not “fifty saṅkhāra-kkhandha types” in isolation.</li>
+<li><strong>17-moment pañca-dvāra vīthi:</strong> atīta-bhavaṅga → calana → upaccheda → pañcadvārāvajjana → dvi-pañca-viññāṇa → sampaṭicchana → santīraṇa → voṭṭhapana → javana×7 → tadārammaṇa×2.</li>
+<li><strong>Mano-dvāra vīthi:</strong> bhavaṅga disturbance → manodvārāvajjana → javana×7 → tadārammaṇa×2 (no five-door cognitions).</li>
+<li><strong>Mingun Sayadaw:</strong> cetanā (as saṅkhāra) urges associated dhammas to the object; vedanā enjoys, saññā marks, viññāṇa discerns — <em>simultaneously</em>.</li>
+</ul>
+<div class="diagcard"><svg viewBox="0 0 900 120" role="img" aria-label="Seventeen mind-moments of a five-door citta-vīthi"><text x="8" y="18" font-size="12" font-weight="700" fill="currentColor">Pañca-dvāra citta-vīthi (17 moments)</text>
+<g font-size="9" fill="currentColor"><rect x="8" y="28" width="48" height="32" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="32" y="48" text-anchor="middle">Atīta</text>
+<rect x="60" y="28" width="48" height="32" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="84" y="48" text-anchor="middle">Calana</text>
+<rect x="112" y="28" width="52" height="32" rx="4" fill="#ede9fe" stroke="#7c3aed"/><text x="138" y="46" text-anchor="middle">Upaccheda</text>
+<rect x="168" y="28" width="52" height="32" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="194" y="46" text-anchor="middle">Pañca-dv</text>
+<rect x="224" y="28" width="44" height="32" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="246" y="48" text-anchor="middle">Viññāṇa</text>
+<rect x="272" y="28" width="44" height="32" rx="4" fill="#fef3c7"/><text x="294" y="46" text-anchor="middle">Sampaṭ</text>
+<rect x="320" y="28" width="44" height="32" rx="4" fill="#fef3c7"/><text x="342" y="46" text-anchor="middle">Santī</text>
+<rect x="368" y="28" width="44" height="32" rx="4" fill="#fef3c7"/><text x="390" y="46" text-anchor="middle">Voṭṭh</text>
+<rect x="416" y="28" width="360" height="32" rx="4" fill="#d1fae5" stroke="#059669"/><text x="596" y="48" text-anchor="middle">Javana ×7 (cetanā urges associated dhammas)</text>
+<rect x="780" y="28" width="112" height="32" rx="4" fill="#e0e7ff"/><text x="836" y="46" text-anchor="middle">Tadārammaṇa ×2</text></g>
+<text x="8" y="95" font-size="10" fill="var(--muted,#64748b)">Mano-dvāra: bhavaṅga → manodvārāvajjana → javana ×7 → tadārammaṇa (no pañca-viññāṇa chain)</text></svg></div>
+<div class="diagcard"><svg viewBox="0 0 520 200" role="img" aria-label="Four samenesses of citta and cetasika"><text x="260" y="22" text-anchor="middle" font-size="13" font-weight="700">တူလေးမျိုး · Four samenesses</text>
+<ellipse cx="260" cy="105" rx="200" ry="70" fill="none" stroke="#7c3aed" stroke-width="2"/>
+<text x="260" y="98" text-anchor="middle" font-size="11">Citta + 52 Cetasikas</text>
+<text x="260" y="115" text-anchor="middle" font-size="10">တစ်ပေါင်းတည်းဖြစ် တစ်ပေါင်းတည်းချုပ်</text>
+<g font-size="10"><text x="60" y="55">① တူသောမှီရာ / ekavatthuka</text><text x="60" y="160">② တူသောအာရုံ / ekārammaṇa</text>
+<text x="300" y="55">③ တူသောဖြစ်ခြင်း / ekuppāda</text><text x="300" y="160">④ တူသောချုပ်ခြင်း / ekanirodha</text></g></svg></div>
+<figure class="slide-fig"><img src="assets/slide-07.jpg" alt="Ear door cognition" loading="lazy"><figcaption>Slide 7 · Ear-door (same structure as eye)</figcaption></figure></div></div><details class="qa"><summary>Self-check · 3 · Phassa, 52 Cetasikas & Four Samenesses</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m4"><h2>4 · Five Khandhas & Five Similes</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-06.jpg" alt="Slide for 4 · Five Khandhas & Five Similes" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">အပြင်အာယတန သို့မဟုတ် အတွင်းအာယတန → ဖဿ → ဝေဒနာ၊ သညာ၊ သင်္ခါရ၊ ဝိညာဏ်။ လျှပ်စစ်လက်သနှင့် ကျောက်နှစ်လုံးမီး ဥပမာ။ ရေမြှုပ်၊ ရေပွက်၊ တံလျှပ်၊ ငှက်ပျောတုံး၊ မျက်လှည့်။</span><span class="en">Contact of internal/external āyatana; Phenapiṇḍūpama similes; lightning / flint analogies for instantaneous arising.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>Khandha vs. moment:</strong> the five <em>aggregates</em> are analytic labels on one impermanent process — not five sequential arrivals (“now vedanā, now saññā”).</li>
+<li><strong>Rūpa-kkhandha</strong> here = the material base of the door plus object impact; <strong>nāma</strong> = the four mental aggregates arising with phassa.</li>
+<li><strong>Upādāna link:</strong> without seeing the similes' emptiness, phassa feeds taṇhā → upādāna (module 6).</li>
+</ul>
+<div class="diagcard"><svg viewBox="0 0 640 220" role="img" aria-label="Five khandhas and five similes"><text x="320" y="20" text-anchor="middle" font-size="13" font-weight="700">Paṭiccasamuppāda at contact → 5 khandhas</text>
+<rect x="20" y="40" width="120" height="36" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="80" y="62" text-anchor="middle" font-size="10">Ārammaṇa + Dvāra</text>
+<text x="160" y="62" font-size="16">→</text><rect x="175" y="40" width="70" height="36" rx="6" fill="#fce7f3"/><text x="210" y="62" text-anchor="middle" font-size="10">Phassa</text>
+<text x="255" y="62" font-size="16">→</text>
+<g font-size="9"><rect x="270" y="35" width="88" height="46" rx="5" fill="#e0e7ff"/><text x="314" y="52" text-anchor="middle">Vedanā</text><text x="314" y="68" text-anchor="middle">ရေပွက်</text>
+<rect x="364" y="35" width="88" height="46" rx="5" fill="#e0e7ff"/><text x="408" y="52" text-anchor="middle">Saññā</text><text x="408" y="68" text-anchor="middle">တံလျှပ်</text>
+<rect x="458" y="35" width="88" height="46" rx="5" fill="#e0e7ff"/><text x="502" y="52" text-anchor="middle">Saṅkhāra</text><text x="502" y="68" text-anchor="middle">ငှက်ပျောတုံး</text>
+<rect x="552" y="35" width="78" height="46" rx="5" fill="#d1fae5"/><text x="591" y="52" text-anchor="middle">Viññāṇa</text><text x="591" y="68" text-anchor="middle">မျက်လှည့်</text></g>
+<rect x="20" y="100" width="160" height="40" rx="6" fill="#fed7aa"/><text x="100" y="125" text-anchor="middle" font-size="11">Rūpa · ရေမြှုပ် (foam)</text>
+<text x="200" y="125" font-size="10">Rūpa-kkhandha = changing matter at sense base</text>
+<text x="20" y="175" font-size="10">Lightning / flint sparks: all five arise together in one flash — not sequentially</text></svg></div></div></div><details class="qa"><summary>Self-check · 4 · Five Khandhas & Five Similes</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m5"><h2>5 · Rūpa-kalāpa, Eight Inseparables & Paramāṇu</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-10.jpg" alt="Slide for 5 · Rūpa-kalāpa, Eight Inseparables & Paramāṇu" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">သန်း ÷၇ → လိက္ခာ … ÷၃၆ ဆက်တိုက် — အဏုမြူ၊ ပရမာအဏုမြူ။ အဝိနိဗ္ဘောဂ ရုပ် ၈ ပါး။</span><span class="en">Material particle scale; eight avinibbhoga-rūpa always co-arise in one kalāpa.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>Completed scale:</strong> lice-head (thickness of lice on head) ÷7 = <em>likkhā</em> → ÷36 = <em>ratha-reṇu</em> → ÷36 = <em>tajjārī-reṇu</em> (sunbeam motes) → ÷36 = <em>aṇu</em> → ÷36 = <em>paramāṇu</em> (smallest unit).</li>
+<li><strong>Rūpa-kalāpa:</strong> minute groupings of 8 inseparables ± dependent qualities (vaṇṇa, gandha, rasa, ojā as upādā-rūpa); what “forms” in the mind is kalāpa congregation — not a being.</li>
+<li><strong>4 great elements</strong> form and destroy simultaneously — “disappearing while forming.” Sealed-room motes after a month illustrate constant dissolution.</li>
+<li><strong>4 origins of matter:</strong> kamma, citta, utu, āhāra — each with its own “seed-power” (talk 12 notes).</li>
+</ul>
+<div class="diagcard"><svg viewBox="0 0 560 180" role="img" aria-label="Paramanu scale"><text x="280" y="20" text-anchor="middle" font-size="12" font-weight="700">Rūpa subdivision (each step ÷36 except first ÷7)</text>
+<g font-size="10"><rect x="10" y="40" width="100" height="28" rx="4" fill="#ede9fe"/><text x="60" y="58" text-anchor="middle">သန်း (= lice head)</text>
+<path d="M115 54h30" stroke="#64748b" marker-end="url(#ar)"/><text x="130" y="48" font-size="9">÷7</text>
+<rect x="150" y="40" width="70" height="28" rx="4" fill="#dbeafe"/><text x="185" y="58" text-anchor="middle">likkhā</text>
+<text x="228" y="58" font-size="9">÷36→</text><rect x="250" y="40" width="90" height="28" rx="4" fill="#dbeafe"/><text x="295" y="58" text-anchor="middle">ratha-reṇu</text>
+<text x="348" y="58" font-size="9">÷36→</text><rect x="365" y="40" width="80" height="28" rx="4" fill="#dbeafe"/><text x="405" y="58" text-anchor="middle">tajjārī</text>
+<text x="453" y="58" font-size="9">÷36→</text><rect x="470" y="40" width="40" height="28" rx="4" fill="#fef3c7"/><text x="490" y="58" text-anchor="middle">aṇu</text>
+<text x="518" y="58" font-size="9">÷36→</text></g>
+<rect x="200" y="90" width="160" height="32" rx="6" fill="#d1fae5" stroke="#059669"/><text x="280" y="110" text-anchor="middle" font-size="11">paramāṇu (smallest material unit)</text>
+<g font-size="9" y="130"><text x="20" y="140">8 avinibbhoga: pathavī tejo vāyo āpo vaṇṇa gandha rasa ojā</text>
+<text x="20" y="158">ပထဝီ တေဇော ဝါယော အာပေါ ဝဏ္ဏ ဂန္ဓ ရသ အိုဇာ — always together in one kalāpa</text></g>
+<defs><marker id="ar" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#64748b"/></marker></defs></svg></div></div></div><details class="qa"><summary>Self-check · 5 · Rūpa-kalāpa, Eight Inseparables & Paramāṇu</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m6"><h2>6 · Taṇhā, Māna, Diṭṭhi & Three Contemplations</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-08.jpg" alt="Slide for 6 · Taṇhā, Māna, Diṭṭhi & Three Contemplations" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">တဏှာ၊ မာန၊ ဒိဋ္ဌိ — နေတံ မမ၊ နေသောဟ မသ္မိ၊ န မေသော အတ္တာ။</span><span class="en">Three papañca / clinging roots countered by not-mine, not-I, not-my-self contemplations.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>Hierarchy:</strong> diṭṭhi (view) highest, māna (conceit) middle, taṇhā (craving) lowest — all are “upper storey / lower storey” bondage (Aung's notes: driving-speed conceit, uddhacca restlessness).</li>
+<li><strong>Three contemplations</strong> map to vipassanā extracts: rūpa as <em>anattā</em>, feeling as not I, consciousness as not my self — cutting latent <em>sakkāya-diṭṭhi</em> potency.</li>
+<li><strong>Wrong view potencies</strong> in the continuum exhaust when noting without mixing “I” into ñāṇa (talk 1 part 15 continuation).</li>
+</ul></div></div><details class="qa"><summary>Self-check · 6 · Taṇhā, Māna, Diṭṭhi & Three Contemplations</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m7"><h2>7 · Simultaneous Realization of Four Noble Truths</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-09.jpg" alt="Slide for 7 · Simultaneous Realization of Four Noble Truths" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">ဒွါရခြောက်ပါး → ဒုက္ခသစ္စာ၊ နိရောဓသစ္စာ၊ မဂ်ဉာဏ်ဖြင့် သစ္စာလေးချက် တပြိုင်နက်။</span><span class="en">Six doors; magga-ñāṇa cuts samudaya/kilesa fire; all four truths known in one abhisamaya moment.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>Four functions (cātasso paṭipatti):</strong> Dukkha — <em>pariññeyya</em> (fully understood); Samudaya — <em>pahātabba</em> (abandoned); Nirodha — <em>sacchikātabba</em> (realized); Magga — <em>bhāvetabba</em> (developed). Path consciousness performs all four at once.</li>
+<li><strong>Suttanta sequential teaching</strong> lists truths one-after-another for pedagogy; <strong>Abhidhamma paramattha</strong> shows single javana cutting three fires.</li>
+<li><strong>Quote:</strong> <em>Yaṁ kiñci samudayadhammaṁ sabbaṁ taṁ nirodhadhammaṁ</em> — whatever has the nature to arise has the nature to cease.</li>
+</ul>
+<div class="diagcard"><svg viewBox="0 0 520 200" role="img" aria-label="Four noble truths simultaneous"><text x="260" y="22" text-anchor="middle" font-size="12" font-weight="700">သစ္စာလေးချက် တပြိုင်နက် · One moment of magga-ñāṇa</text>
+<rect x="30" y="45" width="100" height="50" rx="6" fill="#fee2e2"/><text x="80" y="68" text-anchor="middle" font-size="9">Dukkha</text><text x="80" y="82" text-anchor="middle" font-size="8">pariññeyya</text>
+<rect x="145" y="45" width="100" height="50" rx="6" fill="#ffedd5"/><text x="195" y="68" text-anchor="middle" font-size="9">Samudaya</text><text x="195" y="82" text-anchor="middle" font-size="8">pahātabba</text>
+<rect x="260" y="45" width="100" height="50" rx="6" fill="#d1fae5"/><text x="310" y="68" text-anchor="middle" font-size="9">Nirodha</text><text x="310" y="82" text-anchor="middle" font-size="8">sacchikātabba</text>
+<rect x="375" y="45" width="115" height="50" rx="6" fill="#dbeafe"/><text x="432" y="68" text-anchor="middle" font-size="9">Magga</text><text x="432" y="82" text-anchor="middle" font-size="8">bhāvetabba</text>
+<text x="260" y="130" text-anchor="middle" font-size="10">Yaṁ kiñci samudayadhammaṁ sabbaṁ taṁ nirodhadhammaṁ</text>
+<text x="260" y="155" text-anchor="middle" font-size="9">6 dvāras → knowing at contact: not a being, only khandhas arising to cease</text>
+<text x="260" y="178" text-anchor="middle" font-size="9">မဂ်ဉာဏ် cuts samudaya/kilesa fire in the same javana moment</text></svg></div></div></div><details class="qa"><summary>Self-check · 7 · Simultaneous Realization of Four Noble Truths</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section class="module mya" id="m8"><h2>8 · Aung's Retreat Notes — Protective Meditations & Practice</h2><div class="split"><div class="pane pane-slide"><span class="lbl lbl-slide">Original slide & summary</span><figure class="slide-fig"><img src="assets/slide-01.jpg" alt="Slide for 8 · Aung's Retreat Notes — Protective Meditations & Practice" loading="lazy" width="960" height="540"></figure><p class="bi"><span class="mm">ကမ္မဋ္ဌာန်း လေး — မေတ္တာ၊ ဘုရားလှူ၊ အသုဘ၊ မရဏ။ ကံ/ဥတု/အာဟာရ/စိတ်။ လက်ရှိ အာရုံဒွါရတိုက်ချိန်၌ ဘုရားဂုဏ်တော် မှီစပ်။</span><span class="en">Talk 12 notes: four protective meditations, four rūpa-samuṭṭhānas, Namo Tassa, present-moment Buddhānussati.</span></p></div><div class="pane pane-fill"><span class="lbl lbl-fill">Missing pieces filled in</span><ul class="tight">
+<li><strong>4 protective (caturārakkhā):</strong> mettā, buddhānussati, asubha, maraṇānussati — subset of the 40 kammaṭṭhāna, guarding against ill-will, doubt/fear, lust, heedlessness.</li>
+<li><strong>40 kammaṭṭhāna map:</strong> 10 kasiṇa · 10 asubha · 10 anussati (Buddha, Dhamma, Saṅgha, sīla, cāga, deva, ānāpāna, kāyagatā, maraṇa, upasamānussati) · 4 brahmavihāra · 4 arūpa · āhāre paṭikkūla · vivaṭṭa-kammasammā.</li>
+<li><strong>4 rūpa-samuṭṭhāna:</strong> kammaja, cittaja, utuja, āharaja — slide notes only named three; <strong>cittaja</strong> is matter born of consciousness (e.g. speech/bodily expression originating from citta).</li>
+<li><strong>Namo tassa …</strong> Arahato (1500 kilesas abandoned), Sammāsambuddhassa (sayambhū ñāṇa), Bhagavato, Namo = pride lowered; Atthu bhavantu.</li>
+<li><strong>Practice cue:</strong> at the instant object strikes door, feed on Buddha-guṇa — acinteyya object → acinteyya merit.</li>
+</ul>
+<table class="comp"><thead><tr><th>စတုရာရက္ခ (protective)</th><th>Within 40 kammaṭṭhāna</th></tr></thead><tbody>
+<tr><td class="mya">မေတ္တာ</td><td>Brahmavihāra (1 of 4)</td></tr>
+<tr><td class="mya">ဘုရားလှူ / Buddhānussati</td><td>Anussati group</td></tr>
+<tr><td class="mya">အသုဘ Asubha</td><td>Asubha group (10)</td></tr>
+<tr><td class="mya">မရဏ Maraṇānussati</td><td>Anussati group</td></tr>
+</tbody></table></div></div><details class="qa"><summary>Self-check · 8 · Aung's Retreat Notes — Protective Meditations & Practice</summary>
+<p><strong>Q:</strong> What is the one-line “difficult distinction” for this module?<br><strong>A:</strong> See green pane — focus on simultaneous citta-cetasika or kalāpa/not-self as appropriate.</p></details></section><section id="sources"><h2>Sources on this page</h2>
+<ul class="tight">
+<li>Painglot Sayadaw retreat slides (10 JPGs) and <code>notes-t13u.md</code> — Aung, 3 Dec 2026.</li>
+<li>Ledi Sayadaw · <em>Abhidhammattha-saṅgaha</em> (4 samenesses, citta-vīthi, rūpa).</li>
+<li>Mingun Sayadaw · cetanā urging associated dhammas (cited on slide 5).</li>
+<li>Public URL: <a href="https://amoeoo-coles.github.io/zfrontier/abhidhamma-khandha/">https://amoeoo-coles.github.io/zfrontier/abhidhamma-khandha/</a></li>
+</ul></section><section id="comments" aria-labelledby="comments-h">
+<h2 id="comments-h">Comments</h2>
+<p>Sign in with GitHub to discuss study points. Do not post personal retreat details you do not want public.</p>
+<div id="comments-mount"></div>
+<script>(function(){var b=String.fromCharCode(99,111,108,101,115);var repo="amoeoo-"+b+"/amoeoo-"+b+".github.io";var s=document.createElement("script");s.src="https://giscus.app/client.js";s.setAttribute("data-repo",repo);s.setAttribute("data-repo-id","R_kgDOVM0-Fw");s.setAttribute("data-category","Announcements");s.setAttribute("data-category-id","DIC_kwDOVM0-F84DLoq4");s.setAttribute("data-mapping","pathname");s.setAttribute("data-strict","1");s.setAttribute("data-reactions-enabled","1");s.setAttribute("data-input-position","top");s.setAttribute("data-theme","preferred_color_scheme");s.setAttribute("data-lang","en");s.setAttribute("data-loading","lazy");s.crossOrigin="anonymous";s.async=true;var m=document.getElementById("comments-mount");if(m)m.appendChild(s);})();</script>
+</section></main>
+<script id="uv-badge">(function(){
+function norm(s){return String(s||'').split('?')[0].replace(/\/index\.html$/i,'').replace(/\/+$/,'')||'/'}
+function tzParts(iso){
+  var pt=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Melbourne',hour:'2-digit',minute:'2-digit',hour12:false,hourCycle:'h23',timeZoneName:'short',day:'2-digit',month:'short'}).formatToParts(new Date(iso));
+  var g=function(t){return (pt.find(function(x){return x.type===t})||{}).value||''};
+  var tz=(g('timeZoneName')||'AEDT').replace('GMT+11','AEDT').replace('GMT+10','AEST');
+  return {hh:g('hour'),mm:g('minute'),tz:tz,day:g('day'),mon:g('month')};
+}
+function last30(daysMap){
+  var out=[], now=new Date();
+  var fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'Australia/Melbourne',year:'numeric',month:'2-digit',day:'2-digit'});
+  for(var i=29;i>=0;i--){
+    var d=new Date(now.getTime()-i*86400000);
+    var key=fmt.format(d);
+    out.push({day:key,count:+((daysMap||{})[key]||0)});
+  }
+  return out;
+}
+function spark(series){
+  var w=204,h=44,p=2;
+  var max=Math.max.apply(null,series.map(function(x){return x.count}).concat([1]));
+  var n=series.length||1;
+  var pts=series.map(function(x,i){
+    var X=p+(i*(w-2*p)/Math.max(1,n-1));
+    var Y=h-p-((x.count/max)*(h-2*p));
+    return X.toFixed(1)+','+Y.toFixed(1);
+  }).join(' ');
+  return '<svg viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" aria-hidden="true"><polyline fill="none" stroke="#22c55e" stroke-width="2" points="'+pts+'"/></svg>';
+}
+function fillStats(d){
+  var total=(d.total&& (d.total.total||d.total.total_utc))||0;
+  var cc=(d.countries||[]).length;
+  var asof=d.as_of_aedt||'';
+  document.querySelectorAll('.im-stat-vis').forEach(function(e){e.textContent=total||'0'});
+  document.querySelectorAll('.im-stat-cc').forEach(function(e){e.textContent=cc||'0'});
+  document.querySelectorAll('.im-stat-asof').forEach(function(e){e.textContent=asof||'n/a'});
+}
+function attachPopover(d, count, series){
+  document.querySelectorAll('.uv').forEach(function(uv){
+    if(uv.closest('.uv-pop')) return;
+    var wrap=document.createElement('span');wrap.className='uv-pop';
+    uv.parentNode.insertBefore(wrap,uv);wrap.appendChild(uv);
+    var card=document.createElement('div');card.className='uv-card';card.setAttribute('role','dialog');
+    var last=series.length?series[series.length-1].count:0;
+    card.innerHTML='<p class="uv-k">This page: '+count+' unique visitors</p>'+spark(series)+'<p class="uv-m">Last 30 days (this page). Today so far: '+last+'.</p><p><a href="/visitors/">Full visitor stats \u203A</a></p>';
+    wrap.appendChild(card);
+    function tog(ev){ev.preventDefault();ev.stopPropagation();document.querySelectorAll('.uv-pop.open').forEach(function(x){if(x!==wrap)x.classList.remove('open')});wrap.classList.toggle('open')}
+    uv.addEventListener('click',tog);
+    uv.style.cursor='pointer';
+    uv.title='Click for a 30-day sparkline';
+  });
+  document.addEventListener('click',function(){document.querySelectorAll('.uv-pop.open').forEach(function(x){x.classList.remove('open')})});
+}
+function apply(d){
+  var p=norm(location.pathname);
+  var page=(d.pages||[]).filter(function(x){return norm(x.path)===p});
+  var c=page.reduce(function(a,x){return a+(+x.count||0)},0);
+  var days={};
+  page.forEach(function(x){var m=x.days||{};Object.keys(m).forEach(function(k){days[k]=(days[k]||0)+(+m[k]||0)})});
+  document.querySelectorAll('.uvc').forEach(function(e){e.textContent=c});
+  document.querySelectorAll('.uvt').forEach(function(e){
+    if(d.updated_utc){var t=tzParts(d.updated_utc);e.textContent=' (data as of '+t.hh+':'+t.mm+' '+t.tz+')'}
+  });
+  fillStats(d);
+  attachPopover(d,c,last30(days));
+}
+function fail(){
+  document.querySelectorAll('.uvc').forEach(function(e){if(e.textContent==='\u2026'||e.textContent==='...') e.textContent='n/a'});
+  document.querySelectorAll('.im-stat-vis,.im-stat-cc,.im-stat-asof').forEach(function(e){if(e.textContent==='\u2026') e.textContent='n/a'});
+}
+if(!window.__visitorsData){
+  var ac=typeof AbortController==='function'?new AbortController():null;
+  var timer=setTimeout(function(){try{ac&&ac.abort()}catch(e){}},8000);
+  window.__visitorsData=fetch('/data/visitors.json?'+Date.now(),ac?{signal:ac.signal}:undefined).then(function(r){
+    clearTimeout(timer);
+    if(!r.ok) throw new Error('visitors.json '+r.status);
+    return r.json();
+  });
+}
+window.__visitorsData.then(apply).catch(function(){fail()});
+})();</script>
+<p class="meta">Page: <strong>📿 Abhidhamma · 5 Khandhas</strong> · Version: <strong>v1 · 3 Dec 2026</strong></p>
+</body>
+</html>
