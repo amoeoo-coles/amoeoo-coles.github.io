@@ -444,14 +444,148 @@ def build_class_04() -> str:
     return body
 
 
+SVG_VXLAN_MTU = textwrap.dedent('''
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 340" role="img">
+  <text x="320" y="22" text-anchor="middle" font-weight="700" font-size="14">VXLAN encapsulation byte budget (typical tenant frame)</text>
+  <rect x="40" y="50" width="560" height="36" rx="4" fill="#fef3c7" stroke="#d97706"/><text x="320" y="72" text-anchor="middle" font-size="11">Outer Eth 14B (+4B dot1q) · Outer IP 20B · UDP 8B · VXLAN 8B</text>
+  <rect x="80" y="96" width="480" height="36" rx="4" fill="#dbeafe" stroke="#2563eb"/><text x="320" y="118" text-anchor="middle" font-size="11">Inner Eth 14B · Inner IP 20B · TCP 20B · payload (MSS ≈ 1460B at 1500B IP MTU)</text>
+  <rect x="140" y="142" width="360" height="28" rx="4" fill="#bbf7d0" stroke="#16a34a"/><text x="320" y="160" text-anchor="middle" font-size="10">Total overlay on wire ≈ 1500 + 50B (54B with dot1q) → ~1550–1554B</text>
+  <rect x="60" y="190" width="520" height="44" rx="6" fill="none" stroke="#7c3aed" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="320" y="210" text-anchor="middle" font-size="11" font-weight="600">ACI fabric jumbo headroom (class + field BAU)</text>
+  <text x="320" y="228" text-anchor="middle" font-size="10" fill="#64748b">Host/jumbo payload target ~9000B · underlay often 9150–9216B · compare L2 vs L3Out MTU separately</text>
+  <line x1="120" y1="250" x2="520" y2="250" stroke="#94a3b8"/>
+  <rect x="120" y="258" width="310" height="22" rx="3" fill="#2563eb" opacity="0.75"/>
+  <rect x="430" y="258" width="90" height="22" rx="3" fill="#e2e8f0" stroke="#64748b"/>
+  <text x="275" y="273" text-anchor="middle" font-size="9" fill="#fff">1550B encapsulated tenant ping</text>
+  <text x="475" y="273" text-anchor="middle" font-size="9">spare</text>
+  <text x="320" y="310" text-anchor="middle" font-size="10" class="mut" fill="#64748b">GRE legacy overlay ≈ +24B; Path MTU Discovery / DF avoids silent mid-path fragmentation</text>
+</svg>''')
+
+SVG_ARP_FLOOD = textwrap.dedent('''
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 400" role="img">
+  <text x="360" y="22" text-anchor="middle" font-weight="700" font-size="14">ARP flooding packet walk (L2 VNI, multicast tree — conceptual)</text>
+  <rect x="30" y="300" width="70" height="44" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="65" y="328" text-anchor="middle" font-size="10">Host A</text>
+  <rect x="130" y="270" width="80" height="50" rx="6" fill="#bbf7d0" stroke="#16a34a"/><text x="170" y="292" text-anchor="middle" font-size="10">Leaf 1</text><text x="170" y="308" text-anchor="middle" font-size="9">VTEP 1.1.1.1</text>
+  <rect x="300" y="60" width="80" height="44" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="340" y="88" text-anchor="middle" font-size="10">Spine 1</text>
+  <rect x="420" y="60" width="80" height="44" rx="6" fill="#dbeafe" stroke="#2563eb"/><text x="460" y="88" text-anchor="middle" font-size="10">Spine 2</text>
+  <rect x="280" y="270" width="80" height="50" rx="6" fill="#f1f5f9" stroke="#94a3b8" stroke-dasharray="4 3"/><text x="320" y="300" text-anchor="middle" font-size="10">Leaf 2</text><text x="320" y="312" text-anchor="middle" font-size="8">no VLAN/BD</text>
+  <rect x="500" y="270" width="80" height="50" rx="6" fill="#bbf7d0" stroke="#16a34a"/><text x="540" y="292" text-anchor="middle" font-size="10">Leaf 3</text><text x="540" y="308" text-anchor="middle" font-size="9">VTEP 3.3.3.3</text>
+  <rect x="620" y="300" width="70" height="44" rx="6" fill="#fef3c7" stroke="#d97706"/><text x="655" y="328" text-anchor="middle" font-size="10">Host B</text>
+  <path d="M100,322 L130,295" stroke="#d97706" stroke-width="2" marker-end="url(#arp)"/>
+  <path d="M210,285 L300,100" stroke="#7c3aed" stroke-width="2" marker-end="url(#arp)"/>
+  <text x="240" y="175" font-size="9" fill="#7c3aed">UDP/VNI 5010 · dst 225.x (GIPo)</text>
+  <path d="M380,104 L540,285" stroke="#16a34a" stroke-width="2" marker-end="url(#arp)"/>
+  <text x="430" y="200" font-size="9" fill="#16a34a">IS-IS FTAG tree → interested leaves only</text>
+  <path d="M210,295 L315,295" stroke="#94a3b8" stroke-dasharray="5 4"/>
+  <text x="262" y="288" font-size="8" fill="#64748b">local flood if same BD on Leaf 1</text>
+  <path d="M580,295 L620,322" stroke="#d97706" stroke-width="2"/>
+  <rect x="40" y="355" width="640" height="36" rx="6" fill="#ede9fe" stroke="#7c3aed"/>
+  <text x="360" y="372" text-anchor="middle" font-size="10">Multi-Pod: both spines ↔ IPN so BUM/ARP reaches remote pod BD (BIDIR-PIM / underlay multicast per design guide)</text>
+  <defs><marker id="arp" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6" fill="#7c3aed"/></marker></defs>
+</svg>''')
+
+
+def build_class_06() -> str:
+    body = '<section class="topic"><h2>Part 1 — IP MTU, TCP MSS, GRE &amp; VXLAN overhead</h2>'
+    body += row2(
+        "<p><strong>IP MTU</strong> (here, Ethernet’s max IP payload) is typically <strong>1500 bytes</strong>. TCP negotiates <strong>MSS</strong> (often ~<strong>1460B</strong> = 1500 − 20B IP − 20B TCP, options aside). Apps send segments that must fit the path MTU.</p>",
+        "<p>BAU: black-hole PMTUD (DF set, ICMP filtered) still appears on DC WAN and cloud handoffs. Symptom: TCP works for small payloads, stalls on bulk. Verify with <code>ping -M do -s …</code> from a host <em>and</em> from leaf sourced in the right VRF.</p>",
+    )
+    body += row2(
+        "<p><strong>GRE</strong> adds ~<strong>24 bytes</strong> (outer IP + GRE). If a 1500B IP packet is wrapped, the outer frame exceeds 1500 → <strong>fragmentation</strong> at a smaller-MTU hop or GRE tunnel MTU tuning (e.g. 1476B inner). Alternatives: raise physical MTU or use PMTUD.</p>",
+        "<p>Design: document end-to-end MTU on brownfield migrations (firewall, IPS, cloud vNIC). For overlays, increase underlay (jumbo) <em>before</em> turning on large host frames — Cisco ACI commonly targets <strong>~9000B</strong> fabric payload with underlay <strong>9150–9216B</strong> (confirm on your platform/release).</p>",
+    )
+    body += row2(
+        "<p><strong>VXLAN</strong> on ACI adds roughly <strong>50 bytes</strong> (outer Eth 14 + IP 20 + UDP 8 + VXLAN 8; <strong>54B</strong> if dot1q is in the path). Instructor’s classroom math: 1500B tenant + 50B ≈ 1550B on the fabric — well inside a 9K jumbo headroom.</p>",
+        "<p><strong>L2 vs L3Out</strong>: jumbo on leaf↔spine links does not automatically fix MTU on an external L3Out. Set <code>l3extOut</code> / interface policy MTU to match the peer. Mismatch shows as intermittent SSH/HTTPS, iSCSI drops, or BGP idle while ICMP small packets work.</p>",
+    )
+    body += fig(SVG_VXLAN_MTU, "Encapsulation stack: ~1550B overlay frame inside ACI jumbo fabric", "d6a")
+    body += adv_table([
+        ("Raise interface MTU/jumbo", "Carries larger overlays without fragment", "All hops must agree; forgotten peer breaks PMTUD"),
+        ("Lower tunnel/gateway MTU", "Works on 1500 Internet paths", "Caps throughput; easy to misconfigure per-VRF"),
+        ("PMTUD + DF", "Avoids fragmentation", "Broken if ICMP ‘unreachable’ filtered"),
+        ("ACI auto fabric MTU", "Little Day-0 tuning for VXLAN inside pod", "L3Out / IPN / firewall still manual"),
+    ])
+    body += "</section>"
+
+    body += '<section class="topic"><h2>Part 2 — First data-plane walk: ARP flooding</h2>'
+    body += row2(
+        "<p>Host A (10.10) pings Host B (10.20) on the same BD/VLAN. Without B’s MAC, A sends <strong>ARP Request</strong>: sender MAC/IP filled; target IP = 10.20; target MAC = 0. On the wire to the leaf, outer dest MAC = <strong>FF:FF:FF:FF:FF:FF</strong>.</p>",
+        "<p>Classic ARP fields remain visible on the server; only the <em>fabric</em> path changes. Teach ops to capture on server <em>and</em> on leaf (ERSPAN) when chasing ‘ARP works on one leaf only’ bugs.</p>",
+    )
+    body += row2(
+        "<p>APIC maps VLAN/BD → <strong>VNI</strong> (e.g. 5010 for VLAN 10) and a <strong>GIPo</strong> multicast address (<strong>225.0.0.0/8</strong> range at fabric setup). Leaves with that BD join the group so the fabric knows who wants BUM for that segment.</p>",
+        "<p>Verify mapping: <code>moquery -c fvBD</code> (segment, GIPo), <code>moquery -c overlayEncap</code>. Wrong GIPo pool → ARP never reaches a remote leaf even if ISIS underlay is fine.</p>",
+    )
+    body += row2(
+        "<p>Ingress leaf encapsulates ARP into <strong>VXLAN</strong>: VNI, outer src = leaf VTEP (1.1.1.1), outer dst = <strong>GIPo</strong> (225.x.x.x) with derived multicast MAC. Packet ECMPs to a spine; spine uses ISIS-built <strong>FTAG</strong> multicast tree — only leaves that joined the group receive copies (not head-end replication to every VTEP).</p>",
+        "<p>Contrast BGP EVPN head-end replication (N copies to all PEs). ACI’s tree + GIPo is why class calls this the hardest packet walk — later flows reuse learned endpoints and COOP.</p>",
+    )
+    body += row2(
+        "<p><strong>IS-IS does two jobs</strong>: (1) unicast reachability between VTEPs; (2) multicast trees rooted at each spine (multiple trees for ECMP hashing). Leaf 3, not Leaf 2, registered interest for VLAN 10.</p>",
+        "<p>CLI: <code>show isis multicast tree …</code> (release-specific), <code>show system internal epm multicast</code>. Spine does not terminate ARP; it replicates down interested branches.</p>",
+    )
+    body += row2(
+        "<p>ARP Reply is <strong>unicast</strong> VXLAN to 1.1.1.1. Leaves learn <strong>AAA ↔ 1.1.1.1</strong> and <strong>BBB ↔ 3.3.3.3</strong>. Subsequent ICMP ping uses unicast VXLAN (VNI 5010, dst VTEP 3.3.3.3). Same-leaf hosts flood locally and may never touch spine.</p>",
+        "<p>BD knobs (tenant policy): <strong>ARP Flooding</strong>, <strong>L2 Unknown Unicast</strong> (hardware proxy vs flood), <strong>Unicast Routing</strong>, <strong>Endpoint Learning</strong>. Disabling ARP flood without proxy breaks silent hosts.</p>",
+    )
+    body += fig(SVG_ARP_FLOOD, "ARP request: access flood → VXLAN/GIPo → spine FTAG tree → interested egress leaves", "d6b")
+    body += "</section>"
+
+    body += '<section class="topic"><h2>Part 3 — Multi-Pod IPN &amp; dual-spine ARP</h2>'
+    body += row2(
+        "<p>Stretched VLAN/BD across pods needs ARP/BUM to reach leaves in <strong>Pod 2</strong>. Class closes with <strong>both spines</strong> connected to the <strong>IPN</strong> so multidestination traffic can enter/leave the pod from either spine — redundancy for ARP, not only unicast.</p>",
+        "<p>Architect: IPN is routed multicast-capable fabric (often <strong>BIDIR-PIM</strong> + IGMP/MLD snooping policies per multi-pod guide). MTU on IPN must carry VXLAN + optional header growth; treat IPN like a second underlay validation pass.</p>",
+    )
+    body += row2(
+        "<p>If ECMP sends the encapsulated ARP to Spine 2, Spine 2’s own ISIS tree forwards to interested local leaves; with IPN, copies can also reach the remote pod’s spine/leaf pair. Without dual-spine IPN attachment, remote hosts in the same BD would miss ARP requests.</p>",
+        "<p>Deep dive: <a href=\"/aci-multipod/\">Multi-Pod hub</a>, <a href=\"/zfrontier/aci-multipod-forms/\">Multi-Pod forms</a>. COOP + inter-pod control plane are later classes — this page is data-plane BUM only.</p>",
+    )
+    body += adv_table([
+        ("GIPo + FTAG BUM", "Efficient ARP vs head-end replication", "Harder to troubleshoot than unicast show endpoint"),
+        ("Per-spine multicast trees", "Load spread across spines", "Rebuild/convergence after spine failure re-floods BUM"),
+        ("Dual-spine IPN", "ARP reaches stretched BD in remote pod", "IPN multicast misconfig = asymmetric reachability"),
+    ])
+    body += "</section>"
+
+    body += bau_block(
+        [
+            "Symptoms: VM on one leaf resolves ARP, same EPG on another leaf does not — suspect GIPo join, BD flood flags, or missing IPN multicast.",
+            "After spine RMA: expect temporary BUM reconvergence; watch fault counts and endpoint learning on both pods.",
+            "Jumbo: if only large TCP flows fail, compare server MTU, BD encap, leaf access MTU, and L3Out policy before opening TAC.",
+            "Use <code>ftriage</code> / tech-support for ARP–endpoint mismatches in production (per Cisco SR guidance).",
+        ],
+        [
+            "show endpoint ip <addr>",
+            "show endpoint mac <mac>",
+            "show ip arp vrf <tenant>",
+            "show system internal epm",
+            "show interface ethernet X/Y mtu",
+            "show interface port-channel X mtu",
+            "moquery -c fvBD",
+            "moquery -c fvAEPg",
+            "ping -M do -s 8972 <dst> vrf overlay-1",
+            "ftriage",
+        ],
+    )
+    body += chk_block([
+        ("Why is MSS ~1460 on a 1500-byte Ethernet?", "1500 IP MTU minus 20B IPv4 and 20B TCP headers (no options)."),
+        ("Why does ARP use 225.x.x.x inside the fabric instead of flooding to every VTEP?", "GIPo groups interested leaves per BD/VNI; ISIS FTAG trees replicate only where the BD is present."),
+        ("After the first ARP exchange, does ping still use multicast?", "No — unicast VXLAN to the remote VTEP using learned MAC/IP bindings; multicast was control-plane assist for discovery."),
+        ("Why connect both spines to the IPN for multi-pod stretched L2?", "So BUM/ARP from either spine path can reach the remote pod; single-spine IPN attach risks one-sided flooding gaps."),
+        ("Name two BD settings that change ARP behavior.", "ARP Flooding on/off; L2 Unknown Unicast (hardware proxy vs flood); also Endpoint Learning and Unicast Routing for routed BDs."),
+    ])
+    return body
+
+
 PAGES = [
     dict(
         file="index.html",
         title="ACI From Scratch — Vishnu Dutt (zFrontier hub)",
-        desc="Five static study pages for ACI Absolutely From Scratch: legacy DC, ECMP, spine-leaf, discovery, IS-IS underlay, APIC cluster — with CCIE and BAU depth.",
+        desc="Six static study pages for ACI Absolutely From Scratch: legacy DC, ECMP, spine-leaf, discovery, IS-IS underlay, APIC cluster, MTU/VXLAN and ARP flooding — with CCIE and BAU depth.",
         h1="ACI Absolutely From Scratch",
-        lede="Side-by-side study notes for Vishnu Dutt’s opening ACI course (classes 1–4), aimed at network engineers moving toward ACI Architect / CCIE Data Center. Each class page pairs a cleaned summary of the transcript with architect and operations depth, diagrams, pros/cons tables, BAU checks, and interview questions.",
-        source="Synthesized from class transcripts 1–4 (auto-transcribed). Not an official Cisco course.",
+        lede="Side-by-side study notes for Vishnu Dutt’s opening ACI course (classes 1–6 on the hub), aimed at network engineers moving toward ACI Architect / CCIE Data Center. Each class page pairs a cleaned summary of the transcript with architect and operations depth, diagrams, pros/cons tables, BAU checks, and interview questions.",
+        source="Synthesized from class transcripts 1–6 (auto-transcribed). Not an official Cisco course.",
         body_fn=lambda: hub_body(),
         prev=None, next=("class-01-why-aci.html", "Class 1"),
     ),
@@ -508,6 +642,17 @@ PAGES = [
         source="Source: class 4 transcript.",
         body_fn=build_class_04,
         prev=("class-04-fabric-discovery.html", "Class 3 part 2"),
+        next=("class-06-mtu-vxlan-arp-flooding.html", "Class 6"),
+    ),
+    dict(
+        file="class-06-mtu-vxlan-arp-flooding.html",
+        title="Class 6: MTU, VXLAN overhead & ARP flooding — ACI From Scratch",
+        desc="Class 6 notes: IP MTU/MSS, GRE vs VXLAN overhead, fabric jumbo, first ARP flooding packet walk (GIPo, VNI, FTAG), multi-pod IPN BUM, BAU CLI.",
+        h1="Class 6 — MTU, VXLAN overhead & ARP flooding packet walk",
+        lede="MTU and MSS before overlays, ~50B VXLAN tax inside a 9K fabric, then the first (and hardest) data-plane walk: ARP request encapsulated to GIPo, replicated on ISIS multicast trees, and stretched BD considerations across IPN.",
+        source="Source: class 6 transcript.",
+        body_fn=build_class_06,
+        prev=("class-05-isis-apic-cluster.html", "Class 4"),
         next=None,
     ),
 ]
@@ -521,6 +666,7 @@ def hub_body() -> str:
 <a class="pbox" style="--c:#2563eb" href="class-03-spine-leaf.html"><h3>Class 3 · part 1</h3><p>Spine–leaf vs 3-tier, HSRP/VRRP, vPC limits</p></a>
 <a class="pbox" style="--c:#7c3aed" href="class-04-fabric-discovery.html"><h3>Class 3 · part 2</h3><p>Discovery, LLDP, VLAN 3967, DHCP, TEP, MTU</p></a>
 <a class="pbox" style="--c:#0f766e" href="class-05-isis-apic-cluster.html"><h3>Class 4</h3><p>IS-IS overlay-1, APIC cluster, BAU checklist</p></a>
+<a class="pbox" style="--c:#be123c" href="class-06-mtu-vxlan-arp-flooding.html"><h3>Class 6</h3><p>IP MTU/MSS, VXLAN overhead, ARP flooding walk, multi-pod IPN</p></a>
 </div>
 <h2>How to use these pages</h2>
 <ul class="tight">
