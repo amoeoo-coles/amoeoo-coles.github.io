@@ -1,0 +1,294 @@
+# Cisco SAFE Secure Data Center — ACI Multi-Site Reference Design (CVD, Dec 2020)
+# Single source of truth for zFrontier workflow steps. Documentation/lab values from CVD Test Case 1.
+# Official: https://www.cisco.com/c/dam/en/us/solutions/collateral/design-zone/cisco-validated-profiles/secure-dc-design-guide-cvd.pdf
+meta:
+  title: SAFE Secure DC ACI Multi-Site
+  cvd_url: https://www.cisco.com/c/dam/en/us/solutions/collateral/design-zone/cisco-validated-profiles/secure-dc-design-guide-cvd.pdf
+  safe_pin: Secure Data Center
+  revision: December 2020
+  github_configs: https://github.com/Cisco-security/Cisco-ValidatedDesigns/tree/master/Secure-Data-Center/APIC
+  addressing_note: Values mirror CVD lab (10.16.x / 10.17.x / 10.18.x / 10.21.x / 10.22.x). Replace before production apply.
+
+safe:
+  business_flows:
+    - id: ns_pci
+      name: North-South payment / PCI
+      description: Branch clerk to payment application via WAN, Core, Software-Defined zone, FTD PBR.
+    - id: ns_remote
+      name: North-South remote access
+      description: Internet edge VPN to workflow application through Services, Core, ACI, FTD.
+    - id: ew_intra
+      name: East-West intra-DC
+      description: Database to payment tier within one site — contracts and optional PBR.
+    - id: ew_intersite
+      name: East-West inter-site
+      description: Stretched BD / inter-site contracts between SDC1 and SDC2.
+    - id: mgmt
+      name: Management & telemetry
+      description: OOB, APIC, NDO, FMC, Stealthwatch, Tetration, ISE pxGrid.
+  secure_domains:
+    edge:
+      name: Internet Edge
+      pin: Edge
+      role: VPN termination, north-south ingress
+    wan:
+      name: WAN
+      pin: WAN
+      role: Branch / WAN aggregation to DC
+    core:
+      name: Core zone
+      pin: Data Center
+      role: L3 aggregation before software-defined zone
+    services:
+      name: Services zone
+      pin: Data Center
+      role: Shared services, VPN, load balancing
+    software_defined:
+      name: Software Defined zone
+      pin: Data Center
+      role: ACI fabric segmentation (EPG/contract)
+    dmz:
+      name: DMZ
+      pin: Data Center
+      role: Perimeter-facing application tier
+    app:
+      name: Application tier
+      role: App EPG / WordPress app tier in CVD schema
+    web:
+      name: Web tier
+      role: Web EPG in three-tier schema
+    db:
+      name: Database tier
+      role: DB EPG, PCI scope reduction via segmentation
+    mgmt:
+      name: Management
+      role: OOB, APIC, hypervisor management
+  capabilities:
+    visibility: [NGFW/NGIPS, Stealthwatch, Tetration, AMP4E, ISE, ACI]
+    segmentation: [NGFW, ACI EPG/contract, TrustSec SGT, Tetration host FW, VLAN]
+    threat_protection: [AMP, Threat Grid, FTD IPS, Stealthwatch, Tetration quarantine, Talos]
+
+sites:
+  site1:
+    display_name: San Francisco (SDC1)
+    fabric_name: SDC1 Fabric
+    apic_site_id: "1"
+    apic1_ip: 10.16.1.11/24
+    apic2_ip: 10.16.1.12/24
+    apic3_ip: 10.16.1.13/24
+    apic_cluster_name_prefix: SDC1-APIC
+    mgmt_gw: 10.16.1.1
+    bgp_asn: "65001"
+    external_routed_domain: SDC1-L3OUT
+    tep_pool: 10.21.0.0/16
+    infra_vlan: "1999"
+    gipo_pool: 255.0.0.0/15
+    dp_unicast_tep: 10.21.100.100/32
+    dp_multicast_tep: 10.21.100.200/32
+    multipod_dp_tep: 10.21.200.200/32
+    spine1:
+      name: SDC1-SP1
+      mgmt: 10.16.1.19/24
+      isn_port: 1/35
+      isn_ip: 10.16.1.130/30
+      router_id: 10.21.100.1
+    spine2:
+      name: SDC1-SP2
+      mgmt: 10.16.1.20/24
+      isn_port: 1/35
+      isn_ip: 10.16.1.134/30
+      router_id: 10.21.100.2
+    leaf1:
+      name: SDC1-LF1
+      mgmt: 10.16.1.17/24
+      l3out_router_id: 10.16.255.129
+    leaf2:
+      name: SDC1-LF2
+      mgmt: 10.16.1.18/24
+    l3out_ospf_area: 0.0.0.2
+    l3out_vlan_encap: "1197"
+    pod_policy_group: SDC1-Policy-Group
+    vlan_pool_dynamic: SDC1-VLAN-Pool1
+    vlan_pool_static: SDC1-VLAN-Pool2
+    vlan_dynamic_range: 1000-1099
+    vlan_static_range: 1100-1199
+    vmm_domain: SDC1-VMM
+    vcenter_name: SDC1-vCenter
+    fi_vpc_a: SDC1-FI-A
+    fi_vpc_b: SDC1-FI-B
+    ftd:
+      platform: Firepower 9300
+      cluster_mode: one-arm
+      aep: SDC1-FTD-C1
+      ccl_bd: SDC1-FTD-CCL
+      ccl_epg: SDC-FTD-CCL
+      data_vpc: SDC1-FTD-DATA
+      pbr_policy: SDC1-FTD-Service
+      service_vlan: "1199"
+  site2:
+    display_name: New York (SDC2)
+    fabric_name: SDC2 Fabric
+    apic_site_id: "2"
+    apic1_ip: 10.17.1.11/24
+    apic2_ip: 10.17.1.12/24
+    apic3_ip: 10.17.1.13/24
+    apic_cluster_name_prefix: SDC2-APIC
+    mgmt_gw: 10.17.1.1
+    bgp_asn: "65002"
+    external_routed_domain: SDC2-L3OUT
+    tep_pool: 10.22.0.0/16
+    infra_vlan: "1999"
+    gipo_pool: 255.0.0.0/15
+    dp_unicast_tep: 10.22.100.100/32
+    dp_multicast_tep: 10.22.100.200/32
+    multipod_dp_tep: 10.22.200.200/32
+    spine1:
+      name: SDC2-SP1
+      mgmt: 10.17.1.19/24
+      isn_port: 1/47
+      isn_ip: 10.17.1.134/30
+      router_id: 10.22.100.1
+    spine2:
+      name: SDC2-SP2
+      mgmt: 10.17.1.20/24
+      isn_port: 1/47
+      isn_ip: 10.17.1.134/30
+      router_id: 10.22.100.2
+    leaf1:
+      name: SDC2-LF1
+      mgmt: 10.17.1.17/24
+    leaf2:
+      name: SDC2-LF2
+      mgmt: 10.17.1.18/24
+    l3out_ospf_area: 0.0.0.2
+    pod_policy_group: SDC2-Policy-Group
+    ftd:
+      platform: Firepower 4110
+      cluster_mode: one-arm
+      pbr_policy: SDC1-FTD-Service
+      service_vlan: "1199"
+
+ndo_mso:
+  product: Nexus Dashboard Orchestrator
+  legacy_name: ACI Multi-Site Orchestrator (MSO)
+  version_tested: 2.1(1i)
+  cluster_nodes:
+    - host: ndo-node1
+      ip: 10.18.1.11/24
+    - host: ndo-node2
+      ip: 10.18.1.12/24
+    - host: ndo-node3
+      ip: 10.18.1.13/24
+  ospf_area: "0"
+  mso_admin_user: mso-admin
+  site1_name: San Francisco
+  site2_name: New York
+  schema:
+    name: Service Integration Schema
+    template: L3OUT-PBR-STR-BD
+  tenant:
+    name: Tenant A
+    vrf: SDC-VRF
+    application: WordPress three-tier
+
+isn:
+  name: Intersite Network (ISN)
+  description: Plain IP L3 interconnect between APIC domains for Multi-Site
+  mtu: "9216"
+  vrf: ACI-ISN
+  ospf_area: 0.0.0.0
+  bgp_evpn: true
+  spine_isn_links:
+    site1_sp1: "{{ sites.site1.spine1.isn_ip }}"
+    site1_sp2: "{{ sites.site1.spine2.isn_ip }}"
+    site2_sp1: "{{ sites.site2.spine1.isn_ip }}"
+    site2_sp2: "{{ sites.site2.spine2.isn_ip }}"
+  control_plane_tep_site1: "{{ sites.site1.spine1.router_id }}"
+  control_plane_tep_site2: "{{ sites.site2.spine1.router_id }}"
+  verification:
+    - MSO Dashboard View Connectivity green between sites
+    - Spine BGP-EVPN peering established over ISN
+    - Jumbo MTU end-to-end on ISN paths
+
+aci_policy:
+  tenant: "{{ ndo_mso.tenant.name }}"
+  vrf: "{{ ndo_mso.tenant.vrf }}"
+  anp: "{{ ndo_mso.tenant.application }}"
+  epg_web: Web-EPG
+  epg_app: App-EPG
+  epg_db: DB-EPG
+  epg_external: External
+  bd_web: Web-BD
+  bd_app: App-BD
+  bd_db: DB-BD
+  bd_ftd: FTD-BD
+  contract_ns_web: NS-Web-To-App
+  contract_ew_web_app: EW-Web-To-App
+  contract_ew_app_db: EW-App-To-DB
+  contract_intersite_example: EW-Web-To-App
+  filter_http: filter-http
+  filter_https: filter-https
+  service_graph: FTD-OneArm-PBR
+
+ftd_fmc:
+  fmc_role: Centralized policy for FTD clusters
+  ftd_mode: Context-aware single instance per cluster
+  pbr_redirect: Policy Based Redirect to local one-arm FTD
+  ftd_features: [Firewall, IPS, AMP, URL filtering]
+  service_insertion:
+    type: L4-L7 Device on APIC + MSO service graph
+    redirect: PBR destination MAC/IP matches FMC cluster interface
+  rapid_threat_containment:
+    apic_epg_quarantine: true
+    tetration_host_quarantine: true
+
+security_services:
+  stealthwatch:
+    smc: Stealthwatch Management Console
+    flow_collector: Stealthwatch Flow Collector
+    netflow_sources: [ACI leaf, NX-OS ISN, FTD]
+  tetration:
+    agent_os: [Windows Server 2016, CentOS 7.4]
+    edge_appliance: Tetration Edge (ISE pxGrid connector)
+    enforcement: Host micro-segmentation
+  amp:
+    amp4e: All application servers including AWS
+    amp4n: FTD integrated
+    threat_grid: File analysis
+  ise:
+    role: Identity context, TrustSec SGT, guest/BYOD
+    pxgrid_consumer: Tetration Edge
+  trustsec:
+    apic_integration: Test Case 9 — ISE, APIC, FMC SGT mapping
+
+telemetry:
+  apic_syslog: Forward faults and audit to SIEM
+  fmc_eventing: Threat and connection events
+  stealthwatch_alarms: NetFlow anomaly and breach indicators
+  tetration_alerts: Process/flow baseline deviation
+  pxgrid_context: User and SGT enrichment
+  validation_test_cases: 1-9 per CVD Validation Testing chapter
+
+external_l3out:
+  site1: "{{ sites.site1.external_routed_domain }}"
+  site2: "{{ sites.site2.external_routed_domain }}"
+  campus_wan: OSPF NSSA area from tenant L3Out to physical core
+  internet_edge: VPN and public ingress outside fabric PIN
+
+validation:
+  phase_checks:
+    phase0: SAFE domains mapped; master-vars.yaml reviewed
+    phase1: APIC cluster healthy; ISN connectivity green on NDO dashboard
+    phase2: Schema deployed; stretched VRF/BD on both sites
+    phase3: Contracts enforce default deny; only allowed EPG pairs
+    phase4: PBR hits local FTD; FMC policy push successful
+    phase5: Simulated NS/EW flows match business flow diagrams
+    phase6: Stealthwatch + Tetration seeing east-west metadata
+    phase7: CVD test cases 1–9 regression documented
+
+credentials:
+  note: Never store live passwords in master-vars. Use vault / CI secrets.
+  apic_admin: "{{ apic_password }}"
+  ndo_admin: "{{ ndo_password }}"
+  fmc_admin: "{{ fmc_password }}"
+  ise_admin: "{{ ise_password }}"
