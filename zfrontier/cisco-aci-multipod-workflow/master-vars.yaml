@@ -1,0 +1,120 @@
+# Cisco ACI Multi-Pod — standard master variables
+# White paper c11-737855 (May 2022). Use {{ dotted.key }} in workflow steps.
+
+meta:
+  suite: "cisco-aci-multipod-workflow"
+  source_whitepaper: "c11-737855"
+  source_url: "https://www.cisco.com/c/en/us/solutions/collateral/data-center-virtualization/application-centric-infrastructure/white-paper-c11-737855.html"
+  aci_release_min: "2.0"
+  schema_version: 1
+fabric:
+  domain_name: "prod-mp"
+  apic_cluster_name: "apic-cluster-1"
+  pod_count: 2
+pods:
+  pod1:
+    pod_id: 1
+    pod_name: "POD1"
+    tep_pool: "10.1.0.0/16"
+    tep_vlan: 99
+    spine_count: 2
+    leaf_count: 4
+  pod2:
+    pod_id: 2
+    pod_name: "POD2"
+    tep_pool: "10.2.0.0/16"
+    tep_vlan: 99
+    spine_count: 2
+    leaf_count: 4
+ipn:
+  vrf_name: "aci-ipn-vrf"
+  vlan_spine_uplink: 4
+  ospf_area: "0.0.0.0"
+  ospf_area_type: "backbone"
+  mtu_min: 9150
+  control_plane_mtu_aci_22plus: 9000
+  pim_mode: "bidir"
+  gipo_multicast_range: "225.0.0.0/15"
+  gipo_rp_primary: "225.0.0.1"
+  gipo_rp_phantom_secondary: "225.0.0.2"
+  arp_glean_mcast_group: "239.255.255.240"
+  dhcp_relay_enabled: true
+  qos_policy_plane_dscp: "EF"
+  qos_control_plane_dscp: "CS4"
+  qos_data_plane_dscp: "AF11"
+  spine_subinterface_encap_vlan: 4
+  devices:
+    ipn1:
+      hostname: "IPN1"
+      loopback0: "10.255.1.1/32"
+      pod1_spine_link: "10.240.1.0/30"
+      pod2_spine_link: "10.240.2.0/30"
+    ipn2:
+      hostname: "IPN2"
+      loopback0: "10.255.1.2/32"
+      pod1_spine_link: "10.240.1.4/30"
+      pod2_spine_link: "10.240.2.4/30"
+spine_ipn_links:
+  pod1_spine1_ipn1: "{{ ipn.devices.ipn1.pod1_spine_link }}"
+  pod1_spine2_ipn2: "{{ ipn.devices.ipn2.pod1_spine_link }}"
+  pod2_spine1_ipn1: "{{ ipn.devices.ipn1.pod2_spine_link }}"
+  pod2_spine2_ipn2: "{{ ipn.devices.ipn2.pod2_spine_link }}"
+overlay:
+  mpbgp_asn: 65123
+  evpn_af: "l2vpn-evpn"
+  route_reflector_policy: "spine-per-pod"
+  coop_mode: "per-pod-instance"
+  data_plane_tep_role: "leaf-spine-vxlan"
+  control_plane_tep_role: "spine-loopback-vtep"
+  pervasive_gateway_enabled: true
+  isis_metric_ipn_preference: 10
+apic_cluster:
+  node1_pod: 1
+  node2_pod: 1
+  node3_pod: 2
+  node4_pod: 2
+  node5_pod: 2
+  management_epg: "infra/MgmtEPG"
+  ext_mgmt_l3out: "infra-mgmt-l3out"
+config_zones:
+  zone_pod1_name: "zone-pod1"
+  zone_pod2_name: "zone-pod2"
+  restricted_objects:
+    - "fabricNode"
+    - "eqptFabricPol"
+multicast_gipo:
+  range: "225.0.0.0/15"
+  rp_pod1_range: "225.0.0.0/17"
+  rp_pod2_range: "225.0.128.0/17"
+  bidir_rpf_override: true
+l3out_external:
+  transit_mode: "optimal-ingress-egress"
+  golf_enabled: true
+  l3out_pod1_name: "L3OUT-POD1-TRANSIT"
+  l3out_pod2_name: "L3OUT-POD2-TRANSIT"
+  shadow_l3out_secondary_pod: true
+  vrf_leak_for_shared_services: true
+l4_l7_services:
+  fw_mode_active_standby: true
+  fw_mode_active_active_multipod: true
+  adc_pbr_stretched_pods: true
+  service_graph_template: "svc-fw-adc-aapod"
+  device_cluster_pod1: "FW-CLUSTER-P1"
+  device_cluster_pod2: "FW-CLUSTER-P2"
+vmotion_migration:
+  stretched_bd_enabled: true
+  l2_stretch_bd_name: "BD-vMotion-Stretch"
+  epg_name: "EPG-vMotion"
+  vmotion_vlan_encap: "vlan-1500"
+  live_migration_policy: "allow-cross-pod"
+  proxy_arp_on_stretched_bd: true
+verification:
+  cli_spine_ipn_ospf: "show ip ospf neighbor vrf overlay-1"
+  cli_spine_bgp_evpn: "show bgp l2vpn evpn summary"
+  cli_coop_db: "show coop endpoint"
+  cli_igmp_gipo: "show ip igmp groups vrf overlay-1"
+  rest_fabric_status: "/api/node/class/fabricPod.json"
+rollback:
+  ipn_snapshot_dir: "/var/backup/ipn-pre-multipod"
+  apic_config_export: "configBackup"
+  wizard_pod_decommission_order: "reverse-pod-id"
