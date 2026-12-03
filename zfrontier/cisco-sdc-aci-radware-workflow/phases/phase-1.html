@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ACI Fabric, Tenant, VRFs, BDs & EPG Baseline · SDC ACI + FTD + Radware</title>
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="/zfrontier/cisco-sdc-aci-radware-workflow/assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#15803d}</style>
+</head>
+<body>
+<script src="/zfrontier/cisco-sdc-aci-radware-workflow/assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="/zfrontier/cisco-sdc-aci-radware-workflow/">SDC ACI + Radware</a> › Phase 1</nav>
+<span class="kicker">Phase 1</span>
+<h1>ACI Fabric, Tenant, VRFs, BDs & EPG Baseline</h1>
+<p class="lede" style="color:var(--muted)">Stand up {{ tenant.name }}, {{ vrf.name }}, bridge domains, application profile, and baseline EPGs per design guide Steps 1–3.</p>
+<p><a href="/zfrontier/cisco-sdc-aci-radware-workflow/">← Workflow hub</a> · <a href="/zfrontier/cisco-sdc-aci-radware-workflow/#workflow">Interactive steps</a></p>
+<article class="step-card" id="p1-tenant">
+<h3>Create tenant and VRF</h3>
+<p class="sdc-meta">GUI/MO path: <code>Tenants > {{ tenant.name }}</code></p>
+<div class="sdc-vars-chips"><code>{{ tenant.name }}</code> <code>{{ vrf.name }}</code></div>
+<p><strong>Security intent:</strong> Logical routing context for all BDs.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Fabric without faults; DNS/NTP baseline.</p></div>
+<div class="box"><h4>Post-checks</h4><p>fvTenant + fvCtx present.</p></div>
+</div>
+</article>
+<article class="step-card" id="p1-bd">
+<h3>Create bridge domains</h3>
+<p class="sdc-meta">GUI/MO path: <code>Tenants > {{ tenant.name }} > L3 Domains</code></p>
+<div class="sdc-vars-chips"><code>{{ bridge_domains.alt_ext.name }}</code> <code>{{ bridge_domains.ftd_data.name }}</code> <code>{{ bridge_domains.web_srv.name }}</code></div>
+<p><strong>Security intent:</strong> L3 gateways on each BD; no L3Out association on internal BDs.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>VRF {{ vrf.name }} exists.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Alt-Ext, Alt-Int, FTD-Data, Web-Srv BDs with subnets.</p></div>
+</div>
+</article>
+<article class="step-card" id="p1-epg">
+<h3>Application profile & EPGs</h3>
+<p class="sdc-meta">GUI/MO path: <code>Tenants > {{ tenant.name }} > Application Profiles</code></p>
+<div class="sdc-vars-chips"><code>{{ application_profile.name }}</code> <code>{{ epgs.web_srv.name }}</code></div>
+<p><strong>Security intent:</strong> EPGs map to BDs; FTD uses PBR only (no EPG).</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>BDs configured.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Web-Services AP with Alt-Ext, Alt-Int, Web-Srv EPGs.</p></div>
+</div>
+</article>
+</body>
+</html>

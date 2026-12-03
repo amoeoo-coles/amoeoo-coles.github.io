@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SDC ACI + Secure Firewall + Radware ADC Workflow</title>
+<meta name="description" content="Cisco sdc-aci-radware (Jan 2022) master variables, phased workflow, and chained PBR diagrams for Secure Data Center on ACI.">
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#dc2626} .lede{color:var(--muted)} h1{margin-top:8px}</style>
+</head>
+<body>
+<script src="assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › SDC ACI + Radware workflow</nav>
+<span class="kicker">zFrontier workflow</span>
+<h1>Cisco Secure Data Center — ACI, FTD/FMC &amp; Radware Alteon</h1>
+<p class="lede">Derived from Cisco CVD <em>sdc-aci-radware</em> (January 2022). One <code>master-vars</code> file drives every step: SAFE scope → ACI tenant/L3Out/PBR → FTD sandwich → Radware SSLi/WAF → chained service graph → validation. Plain HTML; no build step.</p>
+<p>Official guide: <a href="https://www.cisco.com/c/en/us/solutions/collateral/data-center-virtualization/application-centric-infrastructure/sdc-aci-radware.html" rel="noopener">Cisco sdc-aci-radware design guide</a></p>
+
+<h2 id="diagrams">Visual flows</h2>
+<div class="diag-scroll"><svg viewBox="0 0 1100 220" role="img" aria-label="Workflow build order Phase 0 through 6">
+<text x="20" y="28" font-size="16" font-weight="700" fill="currentColor">Master-vars dependency pipeline</text>
+<rect x="30" y="50" width="130" height="72" rx="10" fill="#475569" opacity="0.2" stroke="#475569" stroke-width="2"/>
+<text x="95.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph0</text>
+<text x="95.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">SAFE Scope, Attack Su…</text>
+<path d="M164 86 H194" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="198" y="50" width="130" height="72" rx="10" fill="#15803d" opacity="0.2" stroke="#15803d" stroke-width="2"/>
+<text x="263.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph1</text>
+<text x="263.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">ACI Fabric, Tenant, V…</text>
+<path d="M332 86 H362" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="366" y="50" width="130" height="72" rx="10" fill="#dc2626" opacity="0.2" stroke="#dc2626" stroke-width="2"/>
+<text x="431.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph2</text>
+<text x="431.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">Cisco Secure Firewall…</text>
+<path d="M500 86 H530" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="534" y="50" width="130" height="72" rx="10" fill="#7c3aed" opacity="0.2" stroke="#7c3aed" stroke-width="2"/>
+<text x="599.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph3</text>
+<text x="599.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">Radware Alteon ADC / …</text>
+<path d="M668 86 H698" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="702" y="50" width="130" height="72" rx="10" fill="#0e7490" opacity="0.2" stroke="#0e7490" stroke-width="2"/>
+<text x="767.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph4</text>
+<text x="767.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">Chained L4-L7 Service…</text>
+<path d="M836 86 H866" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="870" y="50" width="130" height="72" rx="10" fill="#2563eb" opacity="0.2" stroke="#2563eb" stroke-width="2"/>
+<text x="935.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph5</text>
+<text x="935.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">Business Use Cases & …</text>
+<path d="M1004 86 H1034" stroke="currentColor" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="1038" y="50" width="130" height="72" rx="10" fill="#b45309" opacity="0.2" stroke="#b45309" stroke-width="2"/>
+<text x="1103.0" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">Ph6</text>
+<text x="1103.0" y="98" text-anchor="middle" font-size="10" fill="currentColor" opacity="0.85">HA, Failover & Day-2 …</text>
+<defs><marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="currentColor"/></marker></defs>
+<text x="30" y="155" font-size="12" fill="currentColor">Every step binds {{ master-var }} keys — edit master-vars.yaml once, then re-run phases 1–6.</text>
+</svg></div>
+<div class="diag-scroll"><svg viewBox="0 0 1120 420" role="img" aria-label="Chained PBR traffic flow">
+  <text x="20" y="30" font-size="16" font-weight="700" fill="currentColor">North-south chained PBR (symmetric return)</text>
+  <rect x="20" y="60" width="100" height="50" rx="8" fill="#2563eb" opacity="0.25" stroke="#2563eb"/>
+  <text x="70" y="90" text-anchor="middle" font-size="11" fill="currentColor">Client</text>
+  <path d="M120 85 H170" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="170" y="55" width="110" height="60" rx="8" fill="#0e7490" opacity="0.2" stroke="#0e7490"/>
+  <text x="225" y="82" text-anchor="middle" font-size="10" fill="currentColor">L3Out-Main</text>
+  <text x="225" y="98" text-anchor="middle" font-size="9" fill="currentColor">{{ l3out.main.ext_epg }}</text>
+  <path d="M280 85 H330" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="330" y="45" width="120" height="80" rx="8" fill="#7c3aed" opacity="0.2" stroke="#7c3aed"/>
+  <text x="390" y="78" text-anchor="middle" font-size="10" fill="currentColor">ALT-Ext ADC</text>
+  <text x="390" y="94" text-anchor="middle" font-size="9" fill="currentColor">SSLi + AppWall WAF</text>
+  <text x="390" y="110" text-anchor="middle" font-size="9" fill="currentColor">VIP {{ radware.alt_ext.vip }}</text>
+  <path d="M450 85 H500" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="500" y="50" width="120" height="70" rx="8" fill="#dc2626" opacity="0.2" stroke="#dc2626"/>
+  <text x="560" y="80" text-anchor="middle" font-size="10" fill="currentColor">FTD Cluster</text>
+  <text x="560" y="98" text-anchor="middle" font-size="9" fill="currentColor">PBR {{ pbr.ftd_cluster.ip }}</text>
+  <path d="M620 85 H670" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="670" y="45" width="120" height="80" rx="8" fill="#7c3aed" opacity="0.2" stroke="#7c3aed"/>
+  <text x="730" y="78" text-anchor="middle" font-size="10" fill="currentColor">ALT-Int ADC</text>
+  <text x="730" y="94" text-anchor="middle" font-size="9" fill="currentColor">Re-encrypt TLS</text>
+  <text x="730" y="110" text-anchor="middle" font-size="9" fill="currentColor">VIP {{ radware.alt_int.vip }}</text>
+  <path d="M790 85 H840" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="840" y="55" width="130" height="60" rx="8" fill="#15803d" opacity="0.2" stroke="#15803d"/>
+  <text x="905" y="82" text-anchor="middle" font-size="10" fill="currentColor">Web/App EPGs</text>
+  <text x="905" y="98" text-anchor="middle" font-size="9" fill="currentColor">{{ bridge_domains.web_srv.name }}</text>
+  <path d="M970 85 H1020" stroke="currentColor" stroke-width="2" marker-end="url(#a2)"/>
+  <rect x="1020" y="60" width="80" height="50" rx="8" fill="#475569" opacity="0.25" stroke="#475569"/>
+  <text x="1060" y="90" text-anchor="middle" font-size="11" fill="currentColor">DB / App</text>
+  <path d="M1060 110 V360 H90 V120" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#a2)"/>
+  <text x="540" y="380" text-anchor="middle" font-size="12" fill="#f59e0b">Return path — symmetric PBR via same service graph nodes</text>
+  <defs><marker id="a2" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="currentColor"/></marker></defs>
+</svg></div>
+
+<h2 id="master-vars">Standard master variables</h2>
+<div class="mvar-panel">
+  <div class="mvar-toolbar">
+    <button type="button" id="mvar-copy-yaml">Copy YAML</button>
+    <button type="button" id="mvar-copy-json">Copy JSON</button>
+    <a id="mvar-dl-json" href="master-vars.json" download>Download JSON</a>
+    <a href="master-vars.yaml" download>Download YAML</a>
+  </div>
+  <div id="mvar-view" aria-label="Master variables JSON">Loading…</div>
+</div>
+
+<h2 id="phases">Workflow phases</h2>
+<div class="phase-grid"><a class="phase-card" style="--c:#475569" href="phases/phase-0.html"><h3>Phase 0</h3><p>SAFE Scope, Attack Surface & Master Vars</p></a>
+<a class="phase-card" style="--c:#15803d" href="phases/phase-1.html"><h3>Phase 1</h3><p>ACI Fabric, Tenant, VRFs, BDs & EPG Baseline</p></a>
+<a class="phase-card" style="--c:#dc2626" href="phases/phase-2.html"><h3>Phase 2</h3><p>Cisco Secure Firewall (FTD/FMC) Integration</p></a>
+<a class="phase-card" style="--c:#7c3aed" href="phases/phase-3.html"><h3>Phase 3</h3><p>Radware Alteon ADC / AppWall WAF Integration</p></a>
+<a class="phase-card" style="--c:#0e7490" href="phases/phase-4.html"><h3>Phase 4</h3><p>Chained L4-L7 Service Graph & Symmetric PBR</p></a>
+<a class="phase-card" style="--c:#2563eb" href="phases/phase-5.html"><h3>Phase 5</h3><p>Business Use Cases & End-to-End Flows</p></a>
+<a class="phase-card" style="--c:#b45309" href="phases/phase-6.html"><h3>Phase 6</h3><p>HA, Failover & Day-2 Verification</p></a></div>
+
+<h2 id="workflow">Interactive step workflow</h2>
+<div class="sdc-shell">
+  <aside class="sdc-rail" id="sdc-rail" aria-label="Workflow steps"></aside>
+  <section class="sdc-main">
+    <h3 id="sdc-title" style="margin-top:0">—</h3>
+    <div class="sdc-meta" id="sdc-meta"></div>
+    <p id="sdc-intent"></p>
+    <motion-div class="sdc-vars-chips" id="sdc-var-chips"></motion-div>
+    <div class="sdc-checks">
+      <div class="box"><h4>Pre-checks</h4><p id="sdc-pre"></p></div>
+      <div class="box"><h4>Post-checks</h4><p id="sdc-post"></p></div>
+    </div>
+    <h4>MO / GUI path</h4>
+    <p class="sdc-meta" id="sdc-gui-hint">See meta line above for APIC/FMC/Radware navigation.</p>
+    <p style="margin-top:16px">
+      <button type="button" id="sdc-prev">← Previous</button>
+      <button type="button" id="sdc-mark-done">Mark done &amp; next</button>
+      <button type="button" id="sdc-next">Next →</button>
+    </p>
+  </section>
+</div>
+
+<script src="assets/steps-data.js"></script>
+<script src="assets/workflow-app.js"></script>
+<script>
+(function(){
+  var pre=document.getElementById('mvar-view');
+  var data=null;
+  function load(cb){
+    fetch('master-vars.json').then(function(r){return r.json();}).then(function(j){data=j;cb(j);}).catch(function(){
+      if(pre) pre.textContent='Could not load master-vars.json';
+    });
+  }
+  function render(obj){
+    if(pre) pre.textContent=JSON.stringify(obj,null,2);
+  }
+  var bY=document.getElementById('mvar-copy-yaml');
+  var bJ=document.getElementById('mvar-copy-json');
+  var bD=document.getElementById('mvar-dl-json');
+  if(bJ) bJ.onclick=function(){navigator.clipboard.writeText(JSON.stringify(data,null,2));};
+  if(bY) bY.onclick=function(){fetch('master-vars.yaml').then(function(r){return r.text();}).then(function(t){navigator.clipboard.writeText(t);});};
+  if(bD){bD.href='master-vars.json';bD.download='master-vars.json';}
+  load(render);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Radware Alteon ADC / AppWall WAF Integration · SDC ACI + FTD + Radware</title>
+<script id="tt-boot">(function(){var t;try{t=localStorage.getItem('siteTheme')}catch(e){t=null};if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light'};document.documentElement.setAttribute('data-theme',t);document.documentElement.style.colorScheme=t;})();</script>
+<link rel="stylesheet" href="/zfrontier/cisco-sdc-aci-radware-workflow/assets/workflow.css">
+<link rel="stylesheet" href="/TestWorkFlow/assets/workflow.css">
+<style id="tt-theme-min">body{max-width:1200px;margin:0 auto;padding:20px;background:var(--bg,#0f172a);color:var(--ink,#e2e8f0)} a{color:var(--link,#93c5fd)} .kicker{display:inline-block;padding:3px 10px;border-radius:6px;font:700 11px system-ui;color:#fff;background:#7c3aed}</style>
+</head>
+<body>
+<script src="/zfrontier/cisco-sdc-aci-radware-workflow/assets/theme-toggle.js"></script>
+<nav class="crumb" style="font-size:13px;margin:8px 0"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="/zfrontier/cisco-sdc-aci-radware-workflow/">SDC ACI + Radware</a> › Phase 3</nav>
+<span class="kicker">Phase 3</span>
+<h1>Radware Alteon ADC / AppWall WAF Integration</h1>
+<p class="lede" style="color:var(--muted)">Configure {{ radware.alt_ext.hostname }} and {{ radware.alt_int.hostname }} two-arm ADC, VIPs, SSLi, and AppWall+ WAF.</p>
+<p><a href="/zfrontier/cisco-sdc-aci-radware-workflow/">← Workflow hub</a> · <a href="/zfrontier/cisco-sdc-aci-radware-workflow/#workflow">Interactive steps</a></p>
+<article class="step-card" id="p3-alt-ext-l2">
+<h3>ALT-Ext LACP and VLANs</h3>
+<p class="sdc-meta">GUI/MO path: <code>Radware > Layer 2</code></p>
+<div class="sdc-vars-chips"><code>{{ radware.alt_ext.outside_vlan }}</code> <code>{{ radware.lacp_admin_key_outside }}</code></div>
+<p><strong>Security intent:</strong> Two-arm ADC facing fabric.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>Ports to ACI leaf up.</p></div>
+<div class="box"><h4>Post-checks</h4><p>VLANs 1193/1194 on member ports.</p></div>
+</div>
+</article>
+<article class="step-card" id="p3-alt-ext-l3">
+<h3>ALT-Ext VIP, SSL, OSPF</h3>
+<p class="sdc-meta">GUI/MO path: <code>Radware > Layer 3 / AD</code></p>
+<div class="sdc-vars-chips"><code>{{ radware.alt_ext.vip }}</code> <code>{{ radware.alt_ext.outside_ip }}</code></div>
+<p><strong>Security intent:</strong> Publish VIP {{ radware.alt_ext.vip }}; SSL offload cert.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>BD Alt-Ext gateway reachable.</p></div>
+<div class="box"><h4>Post-checks</h4><p>OSPF host route for VIP.</p></div>
+</div>
+</article>
+<article class="step-card" id="p3-alt-ext-waf">
+<h3>AppWall+ on ALT-Ext</h3>
+<p class="sdc-meta">GUI/MO path: <code>Radware > Security > AppWall</code></p>
+<div class="sdc-vars-chips"><code>{{ radware.alt_ext.waf_app_id }}</code> <code>{{ radware.alt_ext.waf_mode }}</code></div>
+<p><strong>Security intent:</strong> Inline WAF on external VIP.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>AppWall licensed; cores allocated.</p></div>
+<div class="box"><h4>Post-checks</h4><p>Payment_ID bound to virtual service.</p></div>
+</div>
+</article>
+<article class="step-card" id="p3-alt-int">
+<h3>ALT-Int re-encrypt & server pool</h3>
+<p class="sdc-meta">GUI/MO path: <code>Radware > Server Groups</code></p>
+<div class="sdc-vars-chips"><code>{{ radware.alt_int.vip }}</code> <code>{{ radware.alt_int.server_group }}</code></div>
+<p><strong>Security intent:</strong> HTTPS to Web-Srv EPG; health check HTTP.</p>
+<div class="sdc-checks">
+<div class="box"><h4>Pre-checks</h4><p>ALT-Int L2/L3 complete.</p></div>
+<div class="box"><h4>Post-checks</h4><p>WebSrv group monitoring real servers.</p></div>
+</div>
+</article>
+</body>
+</html>
