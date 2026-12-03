@@ -1,0 +1,168 @@
+# Network-as-Code (nac-aci data model, apic: root)
+# Environment: AOAPIC — complete ACI model
+# Source: Live read-only collection from the Cisco DevNet Always-On APIC sandbox (sandboxapicdc.cisco.com)
+# Collected: 01 Dec 2026 19:09:49 AEDT
+# Method: read-only aaaLogin + GET class/mo queries + aaaLogout
+# Built-in system-* interface policies are omitted. System tenants (common, infra, mgmt) are included.
+# SNMP communities and SNMPv3 users are omitted from the published files.
+---
+apic:
+  tenants:
+  - name: cursor_tenant_10
+    description: cursor_tenant_10 - Web/App/DB with shared common L3out cursor_t10_l3out (NaC + Ansible via NetBox pipeline)
+    vrfs:
+    - name: cursor10_vrf
+      description: Tenant VRF - external access only via shared common L3out
+      data_plane_learning: true
+      enforcement_direction: ingress
+      enforcement_preference: enforced
+      preferred_group: false
+    bridge_domains:
+    - name: cursor10_app_bd
+      description: App/DB tier - advertised + shared to common L3out
+      vrf: cursor10_vrf
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.250.102.1/24
+        description: App/DB tier - advertised + shared to common L3out
+        public: true
+        private: false
+        shared: true
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    - name: cursor10_web_bd
+      description: Web tier - advertised + shared to common L3out
+      vrf: cursor10_vrf
+      arp_flooding: true
+      advertise_host_routes: false
+      ip_dataplane_learning: true
+      limit_ip_learn_to_subnets: true
+      unicast_routing: true
+      unknown_unicast: flood
+      unknown_ipv4_multicast: flood
+      unknown_ipv6_multicast: flood
+      l3_multicast: false
+      multi_destination_flooding: bd-flood
+      clear_remote_mac_entries: false
+      mac: 00:22:BD:F8:19:FF
+      subnets:
+      - ip: 10.250.101.1/24
+        description: Web tier - advertised + shared to common L3out
+        public: true
+        private: false
+        shared: true
+        primary_ip: false
+        virtual: false
+        nd_ra_prefix: true
+        no_default_gateway: false
+        igmp_querier: false
+    application_profiles:
+    - name: cursor10_ap
+      description: Three-tier application (web app db)
+      endpoint_groups:
+      - name: web
+        description: Web servers - reached from external via shared common L3out
+        bridge_domain: cursor10_web_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          consumers:
+          - cursor10_web_to_app
+      - name: db
+        description: DB servers - reached from app
+        bridge_domain: cursor10_app_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - cursor10_app_to_db
+      - name: app
+        description: App servers - reached from web
+        bridge_domain: cursor10_app_bd
+        flood_in_encap: false
+        intra_epg_isolation: false
+        proxy_arp: false
+        preferred_group: false
+        contracts:
+          providers:
+          - cursor10_web_to_app
+          consumers:
+          - cursor10_app_to_db
+    contracts:
+    - name: cursor10_web_to_app
+      scope: context
+      subjects:
+      - name: web_to_app_subj
+        reverse_filter_ports: true
+        filters:
+        - filter: cursor10_web_to_app_flt
+          action: permit
+          log: false
+          no_stats: false
+    - name: cursor10_app_to_db
+      scope: context
+      subjects:
+      - name: app_to_db_subj
+        reverse_filter_ports: true
+        filters:
+        - filter: cursor10_app_to_db_flt
+          action: permit
+          log: false
+          no_stats: false
+    filters:
+    - name: cursor10_web_to_app_flt
+      description: web to app (tcp/8080, tcp/8443)
+      entries:
+      - name: tcp-8080
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 8080
+        destination_to_port: 8080
+        stateful: false
+      - name: tcp-8443
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 8443
+        destination_to_port: 8443
+        stateful: false
+    - name: cursor10_app_to_db_flt
+      description: app to db (tcp/3306, tcp/5432)
+      entries:
+      - name: tcp-3306
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 3306
+        destination_to_port: 3306
+        stateful: false
+      - name: tcp-5432
+        ethertype: ip
+        protocol: tcp
+        source_from_port: 0
+        source_to_port: 0
+        destination_from_port: 5432
+        destination_to_port: 5432
+        stateful: false
