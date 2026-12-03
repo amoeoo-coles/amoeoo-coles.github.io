@@ -1,5 +1,5 @@
 /**
- * Light smoke test: hub + 5 class pages load; prev/next/hub links return 200; no page errors.
+ * Light smoke test: hub + class pages load; prev/next/hub links return 200; no page errors.
  * From repo root:
  *   npx --yes playwright@1.49.1 install chromium
  *   node zfrontier/aci-from-scratch/check-pages.mjs
@@ -19,6 +19,7 @@ const pages = [
   '/zfrontier/aci-from-scratch/class-03-spine-leaf.html',
   '/zfrontier/aci-from-scratch/class-04-fabric-discovery.html',
   '/zfrontier/aci-from-scratch/class-05-isis-apic-cluster.html',
+  '/zfrontier/aci-from-scratch/class-06-mtu-vxlan-arp-flooding.html',
 ];
 
 function contentType(fp) {
