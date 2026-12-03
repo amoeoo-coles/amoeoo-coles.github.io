@@ -83,7 +83,7 @@ def render_page(
     main = f'''<main class="aci-series">
 <div class="tr17" style="text-align:right;font-size:13px;margin:0 0 10px"><span class="uv" style="background:#198754;color:#fff;border-radius:4px;padding:2px 8px;font-size:13px;white-space:nowrap">Unique visitors (this page): <b class="uvc">…</b></span></div>
 <nav class="crumb"><a href="/">Home</a> › <a href="/zfrontier/">zFrontier</a> › <a href="index.html">ACI From Scratch</a> › {esc(h1)}</nav>
-<span class="kicker">ACI From Scratch · Vishnu Dutt</span>
+<span class="kicker">ACI From Scratch · zFrontier</span>
 <h1>{esc(h1)}</h1>
 <p class="lede">{lede}</p>
 <p class="source">{esc(source_note)}</p>
@@ -221,7 +221,7 @@ def build_class_01() -> str:
     body = ""
     body += '<section class="topic"><h2>Why ACI, and why 2005–2010?</h2>'
     body += row2(
-        "<p>Vishnu opens by arguing that legacy data-center pain is still relevant: thousands of production fabrics run designs rooted in the 2005–2010 era. The course uses history so new engineers feel why ACI exists, not only what buttons to click.</p>",
+        "<p>The opening class argues that legacy data-center pain is still relevant: thousands of production fabrics run designs rooted in the 2005–2010 era. The course uses history so new engineers feel why ACI exists, not only what buttons to click.</p>",
         "<p>For Aung: map this to <em>your</em> BAU — count how many config touches a single VLAN change still needs. ACI ROI is often justified on change risk and speed, not only bandwidth. Align study with <a href=\"/aci-lab-guide/aci-basics/\">ACI basics</a> lab vocabulary early.</p>",
     )
     body += row2(
@@ -581,10 +581,10 @@ def build_class_06() -> str:
 PAGES = [
     dict(
         file="index.html",
-        title="ACI From Scratch — Vishnu Dutt (zFrontier hub)",
+        title="ACI From Scratch (zFrontier hub)",
         desc="Six static study pages for ACI Absolutely From Scratch: legacy DC, ECMP, spine-leaf, discovery, IS-IS underlay, APIC cluster, MTU/VXLAN and ARP flooding — with CCIE and BAU depth.",
         h1="ACI Absolutely From Scratch",
-        lede="Side-by-side study notes for Vishnu Dutt’s opening ACI course (classes 1–6 on the hub), aimed at network engineers moving toward ACI Architect / CCIE Data Center. Each class page pairs a cleaned summary of the transcript with architect and operations depth, diagrams, pros/cons tables, BAU checks, and interview questions.",
+        lede="Side-by-side study notes for the opening ACI From Scratch course (classes 1–6 on the hub), aimed at network engineers moving toward ACI Architect / CCIE Data Center. Each class page pairs a cleaned summary of the transcript with architect and operations depth, diagrams, pros/cons tables, BAU checks, and interview questions.",
         source="Synthesized from class transcripts 1–6 (auto-transcribed). Not an official Cisco course.",
         body_fn=lambda: hub_body(),
         prev=None, next=("class-01-why-aci.html", "Class 1"),
@@ -595,7 +595,7 @@ PAGES = [
         desc="Class 1 notes: 2005–2010 three-tier data center, STP and virtualization pain, Rahul’s wish list, and why ACI exists.",
         h1="Class 1 — Why ACI & the legacy data center",
         lede="Understanding the 2005–2010 three-tier bank data center, spanning-tree waste, virtualization sprawl, and the network engineer wish list that ACI is meant to answer.",
-        source="Source: class 1 transcript (Vishnu Dutt, ACI Absolutely From Scratch).",
+        source="Source: class 1 transcript (ACI Absolutely From Scratch).",
         body_fn=build_class_01,
         prev=("index.html", "Hub"),
         next=("class-02-ecmp-routed-fabric.html", "Class 2"),
